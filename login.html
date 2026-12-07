@@ -58,10 +58,9 @@ else{
    const {data:adminRecord,error:adminError}=await supabase.from('gov_mart_admins').select('user_id').eq('user_id',user.id).maybeSingle();
    if(adminError)throw new Error('Login succeeded, but admin access could not be checked: '+adminError.message);
    if(adminRecord){message.textContent='Admin login successful. Opening Admin Panel...';window.location.replace('admin.html');return;}
-   const {data:assignedShop,error:shopError}=await supabase.from('gov_mart_stores').select('id').eq('owner_member_id',user.id).eq('is_active',true).maybeSingle();
-   if(shopError)throw new Error('Login succeeded, but Shop Owner assignment could not be checked: '+shopError.message);
-   if(assignedShop){message.textContent='Shop Owner login successful. Opening Shop Dashboard...';window.location.replace('store.html');}
-   else{message.textContent='Login successful. Opening your dashboard...';window.location.replace('user.html');}
+   // Main login is for Admin and Member panels only. Shop login is separate at store.html.
+   message.textContent='Login successful. Opening your Member Dashboard...';
+   window.location.replace('user.html');
   }catch(error){
    const raw=error?.message||'Unknown login error.';
    if(/invalid login credentials|invalid email or password|user not found|invalid username or password/i.test(raw))message.textContent='Username or password is incorrect. Please check and try again.';
