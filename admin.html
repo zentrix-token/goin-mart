@@ -25,6 +25,10 @@
 <div class="toolbar"><select id="storeOrderFilter"><option value="all">All stores</option></select><input id="storeOrderSearch" placeholder="Search bill number, store, member or mobile"></div>
 <p class="muted" id="storeOrdersMsg" role="status"></p>
 <h3>Store-wise business</h3><div id="storeBusinessList"><p class="muted">Loading store totals...</p></div>
+<h3 style="margin-top:24px">Shop Admin Commission & Settlements</h3>
+<p class="muted">Commission is calculated on successful gross sales (online delivery + physical counter bills). Percentage is stored per shop; each sale keeps its own rate snapshot.</p>
+<div id="shopCommissionSummary"><p class="muted">Loading shop commission...</p></div>
+<h3 style="margin-top:20px">Shop Settlement Requests</h3><div id="shopSettlementAdmin"><p class="muted">Loading settlement requests...</p></div>
 <h3 style="margin-top:24px">Online vs Store Sales</h3>
 <div class="stats">
  <div class="stat"><div class="label">Online Order Sales</div><div class="num" id="onlineSalesAll">₹0</div></div>
@@ -235,18 +239,20 @@ async function loadStoreOrders(){
  const msg=el('storeOrdersMsg'), ordersHost=el('storeOrdersList'), businessHost=el('storeBusinessList');
  msg.textContent='Loading store orders and totals...';ordersHost.textContent='Loading...';businessHost.textContent='Loading...';
  try{
-  const [ordersRes,storesRes,itemsRes,onlineRes,onlineItemsRes,inventoryRes]=await Promise.all([
+  const [ordersRes,storesRes,itemsRes,onlineRes,onlineItemsRes,inventoryRes,commissionRes,settlementRes]=await Promise.all([
    sb.from('gov_mart_store_orders').select('id,order_number,store_id,member_id,member_name,member_mobile,total_amount,payment_method,payment_reference,order_status,created_by,created_at').order('created_at',{ascending:false}).limit(2000),
-   sb.from('gov_mart_stores').select('id,store_code,store_name,is_active').order('store_name'),
+   sb.from('gov_mart_stores').select('id,store_code,store_name,is_active,admin_commission_percent').order('store_name'),
    sb.from('gov_mart_store_order_items').select('id,order_id,product_id,product_name,sku,quantity,unit_price,line_total').limit(5000),
-   sb.from('gov_mart_orders').select('id,order_number,member_id,total_amount,order_status,payment_method,payment_status,delivery_address,contact_mobile,created_at').order('created_at',{ascending:false}).limit(2000),
+   sb.from('gov_mart_orders').select('id,order_number,member_id,store_id,total_amount,order_status,payment_method,payment_status,delivery_address,contact_mobile,created_at').order('created_at',{ascending:false}).limit(2000),
    sb.from('gov_mart_order_items').select('id,order_id,product_id,product_name,sku,quantity,unit_price,line_total').limit(5000),
-   sb.from('gov_mart_store_inventory').select('id,store_id,product_id,barcode,selling_price,purchase_price,stock_quantity,is_active').limit(5000)
+   sb.from('gov_mart_store_inventory').select('id,store_id,product_id,barcode,selling_price,purchase_price,stock_quantity,is_active').limit(5000),
+   sb.from('gov_mart_shop_commission_ledger').select('id,store_id,source_type,source_order_id,order_number,business_date,gross_sales,commission_percent,commission_amount,paid_amount,created_at').order('business_date',{ascending:false}).limit(10000),
+   sb.from('gov_mart_shop_commission_settlements').select('id,store_id,amount,utr,proof_url,status,owner_note,created_at,reviewed_at,admin_note').order('created_at',{ascending:false}).limit(2000)
   ]);
-  const err=[ordersRes.error,storesRes.error,itemsRes.error,onlineRes.error,onlineItemsRes.error,inventoryRes.error].find(Boolean);
+  const err=[ordersRes.error,storesRes.error,itemsRes.error,onlineRes.error,onlineItemsRes.error,inventoryRes.error,commissionRes.error,settlementRes.error].find(Boolean);
   if(err)throw err;
   cachedStoreOrders=ordersRes.data||[];cachedStoreDirectory=storesRes.data||[];cachedStoreOrderItems=itemsRes.data||[];
-  cachedOnlineOrders=onlineRes.data||[];cachedOnlineOrderItems=onlineItemsRes.data||[];cachedStoreInventory=inventoryRes.data||[];
+  cachedOnlineOrders=onlineRes.data||[];cachedOnlineOrderItems=onlineItemsRes.data||[];cachedStoreInventory=inventoryRes.data||[];window.__govShopCommissionRows=commissionRes.data||[];window.__govShopSettlementRows=settlementRes.data||[];
   const invProductIds=[...new Set(cachedStoreInventory.map(x=>x.product_id).filter(Boolean).map(String))];
   cachedStoreProducts=[];
   for(let i=0;i<invProductIds.length;i+=200){
@@ -266,7 +272,7 @@ async function loadStoreOrders(){
   filter.replaceChildren();const all=document.createElement('option');all.value='all';all.textContent='All stores';filter.append(all);
   for(const st of cachedStoreDirectory){const o=document.createElement('option');o.value=st.id;o.textContent=(st.store_name||'Store')+' · '+(st.store_code||'');filter.append(o)}
   if([...filter.options].some(o=>o.value===prior))filter.value=prior;
-  renderStoreOrders();renderOnlineOrders();renderStoreInventoryAdmin();renderMemberPurchaseHistory();renderProductSalesSummary();loadCompanyWallet();
+  renderStoreOrders();renderOnlineOrders();renderStoreInventoryAdmin();renderMemberPurchaseHistory();renderProductSalesSummary();renderShopCommissionAdmin();renderShopSettlementAdmin();loadCompanyWallet();
   msg.textContent='Loaded '+cachedStoreOrders.length+' store bills and '+cachedOnlineOrders.length+' online orders. Showing up to 2,000 latest records; refresh to reload.';
  }catch(e){
   ordersHost.textContent='Could not load store orders: '+(e.message||'Unknown error');
@@ -306,6 +312,32 @@ async function loadCompanyWallet(){
   host.textContent='Company wallet could not load. Run the product commission + Binary Matching 1X SQL update and check admin permissions: '+(e.message||'Unknown error');
   msg.textContent='Company Wallet includes product commission overflow and Binary Matching amounts above each member’s daily 1X plan limit.';
  }
+}
+
+function renderShopCommissionAdmin(){
+ const host=el('shopCommissionSummary');if(!host)return;host.replaceChildren();
+ const ledger=window.__govShopCommissionRows||[],settles=window.__govShopSettlementRows||[];
+ const stores=cachedStoreDirectory||[];
+ if(!stores.length){host.textContent='No shops found.';return}
+ for(const st of stores){
+  const rows=ledger.filter(x=>String(x.store_id)===String(st.id));
+  const gross=rows.reduce((n,x)=>n+Number(x.gross_sales||0),0),commission=rows.reduce((n,x)=>n+Number(x.commission_amount||0),0),paid=rows.reduce((n,x)=>n+Number(x.paid_amount||0),0),pending=commission-paid;
+  const box=document.createElement('div');box.className='plan';
+  const title=document.createElement('strong');title.textContent=(st.store_name||'Shop')+' · '+(st.store_code||'');
+  const details=document.createElement('p');details.className='muted';details.textContent='Gross successful sales: '+gmMoney(gross)+' · Admin commission: '+gmMoney(commission)+' · Paid: '+gmMoney(paid)+' · Outstanding: '+gmMoney(pending);
+  const controls=document.createElement('div');controls.className='toolbar';
+  const input=document.createElement('input');input.type='number';input.min='0';input.max='100';input.step='0.01';input.value=Number(st.admin_commission_percent||0);input.style.maxWidth='150px';input.setAttribute('aria-label','Admin commission percentage for '+st.store_name);
+  const label=document.createElement('span');label.textContent='Commission %';label.style.alignSelf='center';
+  const save=document.createElement('button');save.className='secondary';save.textContent='Save %';
+  save.onclick=async()=>{const pct=Number(input.value);if(!Number.isFinite(pct)||pct<0||pct>100){el('storeOrdersMsg').textContent='Commission percentage must be 0–100.';return}save.disabled=true;try{const{error}=await sb.rpc('gov_mart_admin_set_shop_commission',{p_store_id:st.id,p_commission_percent:pct});if(error)throw error;st.admin_commission_percent=pct;el('storeOrdersMsg').textContent='Commission rate saved for '+st.store_name+'. It applies to future successful sales only.';await loadStoreOrders()}catch(e){el('storeOrdersMsg').textContent='Could not save commission rate: '+e.message}finally{save.disabled=false}};
+  controls.append(label,input,save);box.append(title,details,controls);host.append(box);
+ }
+}
+function renderShopSettlementAdmin(){
+ const host=el('shopSettlementAdmin');if(!host)return;host.replaceChildren();
+ const rows=window.__govShopSettlementRows||[],stores=new Map((cachedStoreDirectory||[]).map(s=>[String(s.id),s]));
+ const pending=rows.filter(x=>x.status==='pending');if(!pending.length){host.textContent='No pending shop settlement requests.';return}
+ for(const r of pending){const box=document.createElement('div');box.className='plan';const st=stores.get(String(r.store_id))||{};const title=document.createElement('strong');title.textContent=(st.store_name||'Shop')+' · '+gmMoney(r.amount);const d=document.createElement('p');d.className='muted';d.textContent='UTR: '+(r.utr||'—')+' · Submitted: '+new Date(r.created_at).toLocaleString()+' · Note: '+(r.owner_note||'—')+' · Proof: '+(r.proof_url||'Not attached');const actions=document.createElement('div');actions.className='toolbar';for(const decision of ['approved','rejected']){const b=document.createElement('button');b.className=decision==='rejected'?'danger':'secondary';b.textContent=decision==='approved'?'Verify & Mark Paid':'Reject';b.onclick=async()=>{const note=prompt('Admin note (optional):','');if(note===null)return;if(!confirm((decision==='approved'?'Verify payment received and allocate this settlement?':'Reject this settlement request?')))return;b.disabled=true;try{const{error}=await sb.rpc('gov_mart_admin_review_shop_settlement',{p_settlement_id:r.id,p_decision:decision,p_admin_note:note||null});if(error)throw error;el('storeOrdersMsg').textContent='Settlement '+decision+'.';await loadStoreOrders()}catch(e){el('storeOrdersMsg').textContent='Settlement review failed: '+e.message;b.disabled=false}};actions.append(b)}box.append(title,d,actions);host.append(box)}
 }
 
 function renderOnlineOrders(){
@@ -387,23 +419,28 @@ function renderStoreOrders(){
  const selected=el('storeOrderFilter').value, q=el('storeOrderSearch').value.trim().toLowerCase();
  const stores=new Map(cachedStoreDirectory.map(s=>[String(s.id),s]));
  const today=localDateKey(new Date());
- const todayRows=cachedStoreOrders.filter(o=>localDateKey(o.created_at)===today && o.order_status!=='cancelled');
- const allRows=cachedStoreOrders.filter(o=>o.order_status!=='cancelled');
- el('storeSalesToday').textContent=gmMoney(todayRows.reduce((s,o)=>s+Number(o.total_amount||0),0));
- el('storeBillsToday').textContent=String(todayRows.length);
- el('storeSalesAll').textContent=gmMoney(allRows.reduce((s,o)=>s+Number(o.total_amount||0),0));
- el('storeBillsAll').textContent=String(allRows.length);
+ const counterRows=cachedStoreOrders.filter(o=>!['cancelled','canceled','rejected'].includes(String(o.order_status||'').toLowerCase()));
+ const onlineSuccessful=cachedOnlineOrders.filter(o=>String(o.order_status||'').toLowerCase()==='delivered' && (['cod','cash','cash_on_delivery'].includes(String(o.payment_method||'').toLowerCase()) || ['paid','success','successful','completed','captured'].includes(String(o.payment_status||'').toLowerCase())) && o.store_id);
+ const successfulCount=counterRows.length+onlineSuccessful.length;
+ const combinedGross=counterRows.reduce((s,o)=>s+Number(o.total_amount||0),0)+onlineSuccessful.reduce((s,o)=>s+Number(o.total_amount||0),0);
+ const todayCounter=counterRows.filter(o=>localDateKey(o.created_at)===today),todayOnline=onlineSuccessful.filter(o=>localDateKey(o.created_at)===today);
+ el('storeSalesToday').textContent=gmMoney(todayCounter.reduce((s,o)=>s+Number(o.total_amount||0),0)+todayOnline.reduce((s,o)=>s+Number(o.total_amount||0),0));
+ el('storeBillsToday').textContent=String(todayCounter.length+todayOnline.length);
+ el('storeSalesAll').textContent=gmMoney(combinedGross);
+ el('storeBillsAll').textContent=String(successfulCount);
  businessHost.replaceChildren();
  const businessRows=cachedStoreDirectory.map(st=>{
-  const rows=allRows.filter(o=>String(o.store_id)===String(st.id));
-  const todays=rows.filter(o=>localDateKey(o.created_at)===today);
-  return {st,rows,todays,total:rows.reduce((s,o)=>s+Number(o.total_amount||0),0),todayTotal:todays.reduce((s,o)=>s+Number(o.total_amount||0),0)};
+  const rows=counterRows.filter(o=>String(o.store_id)===String(st.id));
+  const online=onlineSuccessful.filter(o=>String(o.store_id)===String(st.id));
+  const todays=[...rows.filter(o=>localDateKey(o.created_at)===today),...online.filter(o=>localDateKey(o.created_at)===today)];
+  const grossRows=[...rows,...online];
+  return {st,rows:grossRows,todays,total:grossRows.reduce((s,o)=>s+Number(o.total_amount||0),0),todayTotal:todays.reduce((s,o)=>s+Number(o.total_amount||0),0),counter:rows,online};
  }).sort((a,b)=>b.total-a.total);
  if(!businessRows.length){businessHost.textContent='No franchise stores found.'}
  for(const x of businessRows){
   const box=document.createElement('div');box.className='plan';
   const title=document.createElement('strong');title.textContent=(x.st.store_name||'Store')+' · '+(x.st.store_code||'');
-  const details=document.createElement('p');details.className='muted';details.textContent='Today: '+gmMoney(x.todayTotal)+' ('+x.todays.length+' bills) · All-time: '+gmMoney(x.total)+' ('+x.rows.length+' bills) · '+(x.st.is_active?'ACTIVE':'DISABLED');
+  const details=document.createElement('p');details.className='muted';details.textContent='Today successful gross: '+gmMoney(x.todayTotal)+' ('+x.todays.length+' bills/orders) · All-time successful gross: '+gmMoney(x.total)+' ('+x.rows.length+' bills/orders; Counter '+x.counter.length+', Online '+x.online.length+') · '+(x.st.is_active?'ACTIVE':'DISABLED');
   box.append(title,details);businessHost.append(box);
  }
  const rows=cachedStoreOrders.filter(o=>{
