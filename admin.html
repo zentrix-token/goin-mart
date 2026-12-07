@@ -13,9 +13,9 @@
 <section class="card hidden" id="activationAdmin"><h2>Manual Plan Activation</h2><p class="muted">Use only after confirming payment. Enter member username or member UUID and select an active plan. The amount must match the plan price exactly. This records activation/payment and applies eligible direct referral commission through the database function.</p><div class="fields"><div><label for="activateMember">Member username or UUID</label><input id="activateMember" placeholder="username or member UUID"></div><div><label for="activatePlan">Active plan</label><select id="activatePlan"><option value="">Loading plans...</option></select></div><div><label for="activateAmount">Paid amount (₹)</label><input id="activateAmount" type="number" min="1" step="0.01" placeholder="Plan amount"></div><div><label for="activateMode">Payment mode</label><select id="activateMode"><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="cash">Cash</option><option value="other">Other</option></select></div></div><label for="activateReference">UTR / payment reference</label><input id="activateReference" placeholder="UTR or reference (optional)"><label for="activateNote">Admin note</label><input id="activateNote" placeholder="Optional note"><p><button id="activateSubmit">Activate Plan</button></p><p id="activateMsg" class="muted" role="status"></p></section>
 <section class="card hidden" id="recordsAdmin"><div class="topline"><div><h2 class="section-title">Activation & Payment Records</h2><p class="muted">Latest plan activations and payment transaction records stored in Supabase.</p></div><button class="secondary" id="refreshRecords">Refresh records</button></div><h3>Plan Activations</h3><p class="muted" id="activationRecordsMsg" role="status"></p><div id="activationRecords">Loading activation records...</div><h3 style="margin-top:24px">Payment Transactions</h3><p class="muted" id="paymentRecordsMsg" role="status"></p><div id="paymentRecords">Loading payment records...</div></section>
 <section class="card hidden" id="withdrawalAdmin"><h2>Withdrawal Requests</h2><p class="muted">Review member requests. Approving records a wallet debit; actual bank/UPI payment must be made separately.</p><p id="withdrawMsg" class="muted" role="status" aria-live="polite"></p><div id="withdrawRequests"><p class="muted">Loading withdrawal requests...</p></div><button class="secondary" id="refreshWithdrawals">Refresh Requests</button></section>
-<section class="card hidden" id="storesAdmin"><h2>Franchise Store / Shop Assign</h2><p class="muted">Existing GOV MART member ni Shop Owner ga assign cheyyandi. Normal login lo Member Panel open avuthundi; Shop Panel kosam store.html separate ga open chesi same username/password use cheyyali.</p><div class="fields"><div><label for="storeCodeInput">Shop code (unique)</label><input id="storeCodeInput" maxlength="40" placeholder="e.g. GOV-KHM-001"></div><div><label for="storeNameInput">Shop name</label><input id="storeNameInput" maxlength="120" placeholder="e.g. GOV MART Khammam"></div><div><label for="storeAreaInput">Area / Location</label><input id="storeAreaInput" maxlength="120" placeholder="e.g. KPHB, Hyderabad"></div><div><label for="storePincodeInput">Pincode</label><input id="storePincodeInput" inputmode="numeric" maxlength="6" placeholder="6-digit pincode"></div><div><label for="shopMemberSearch">Search registered member</label><input id="shopMemberSearch" maxlength="80" placeholder="Search name / username / mobile"></div><div><label for="shopMemberSelect">Assign Shop Owner</label><select id="shopMemberSelect"><option value="">Select registered member</option></select></div><div><label for="storeActiveInput">Shop status</label><select id="storeActiveInput"><option value="true">Active</option><option value="false">Disabled</option></select></div></div><p><button id="saveStoreBtn">Assign / Update Shop</button><button class="secondary" id="clearStoreFormBtn">Clear</button><button class="secondary" id="refreshStoresBtn">Refresh Shops</button></p><p id="storesMsg" class="muted" role="status"></p><div id="storesList"><p class="muted">Loading shops...</p></div></section>
+<section class="card hidden" id="storesAdmin"><h2>Franchise Store / Shop Assign</h2><p class="muted">Existing GOV MART member ni Shop Owner ga assign cheyyandi. Normal login lo Member Panel open avuthundi; Shop Panel kosam store.html separate ga open chesi same username/password use cheyyali.</p><div class="fields"><div><label for="storeCodeInput">Shop code (unique)</label><input id="storeCodeInput" maxlength="40" placeholder="e.g. GOV-KHM-001"></div><div><label for="storeNameInput">Shop name</label><input id="storeNameInput" maxlength="120" placeholder="e.g. GOV MART Khammam"></div><div><label for="storeAreaInput">Area / Location</label><input id="storeAreaInput" maxlength="120" placeholder="e.g. KPHB, Hyderabad"></div><div><label for="storePincodeInput">Pincode</label><input id="storePincodeInput" inputmode="numeric" maxlength="6" placeholder="6-digit pincode"></div><div><label for="storeLatitudeInput">Shop Latitude</label><input id="storeLatitudeInput" type="number" step="any" placeholder="e.g. 17.4933"></div><div><label for="storeLongitudeInput">Shop Longitude</label><input id="storeLongitudeInput" type="number" step="any" placeholder="e.g. 78.3997"></div><div><label for="storeRadiusInput">Delivery Radius (KM)</label><input id="storeRadiusInput" type="number" min="0.5" max="50" step="0.5" value="5"></div><p class="muted">Use Google Maps: long-press the shop location and copy latitude / longitude. These coordinates are used to sort nearby shops by distance.</p><div><label for="shopMemberSearch">Search registered member</label><input id="shopMemberSearch" maxlength="80" placeholder="Search name / username / mobile"></div><div><label for="shopMemberSelect">Assign Shop Owner</label><select id="shopMemberSelect"><option value="">Select registered member</option></select></div><div><label for="storeActiveInput">Shop status</label><select id="storeActiveInput"><option value="true">Active</option><option value="false">Disabled</option></select></div></div><p><button id="saveStoreBtn">Assign / Update Shop</button><button class="secondary" id="clearStoreFormBtn">Clear</button><button class="secondary" id="refreshStoresBtn">Refresh Shops</button></p><p id="storesMsg" class="muted" role="status"></p><div id="storesList"><p class="muted">Loading shops...</p></div></section>
 <section class="card hidden" id="storeOrdersAdmin">
-<div class="topline"><div><h2 class="section-title">Store Orders & Business</h2><p class="muted">View counter sales, store-wise business, today's sales and bill details.</p></div><button class="secondary" id="refreshStoreOrders">Refresh store business</button></div>
+<div class="topline"><div><h2 class="section-title">Store Orders & Business</h2><p class="muted">View every shop's products and stock, shop-wise sales, online vs counter orders, member purchase history and product-wise sales.</p></div><button class="secondary" id="refreshStoreOrders">Refresh store business</button></div>
 <div class="stats">
 <div class="stat"><div class="label">Today's store sales</div><div class="num" id="storeSalesToday">₹0</div></div>
 <div class="stat"><div class="label">Today's bills</div><div class="num" id="storeBillsToday">0</div></div>
@@ -25,6 +25,21 @@
 <div class="toolbar"><select id="storeOrderFilter"><option value="all">All stores</option></select><input id="storeOrderSearch" placeholder="Search bill number, store, member or mobile"></div>
 <p class="muted" id="storeOrdersMsg" role="status"></p>
 <h3>Store-wise business</h3><div id="storeBusinessList"><p class="muted">Loading store totals...</p></div>
+<h3 style="margin-top:24px">Online vs Store Sales</h3>
+<div class="stats">
+ <div class="stat"><div class="label">Online Order Sales</div><div class="num" id="onlineSalesAll">₹0</div></div>
+ <div class="stat"><div class="label">Online Orders</div><div class="num" id="onlineOrdersAll">0</div></div>
+ <div class="stat"><div class="label">Store Counter Sales</div><div class="num" id="counterSalesAll">₹0</div></div>
+ <div class="stat"><div class="label">Store Bills</div><div class="num" id="counterOrdersAll">0</div></div>
+</div>
+<h3 style="margin-top:24px">Shop Products & Current Stock</h3>
+<p class="muted">Each shop's own catalogue, selling price, purchase price and available stock.</p>
+<div id="storeInventoryAdmin"><p class="muted">Loading shop inventory...</p></div>
+<h3 style="margin-top:24px">Member Purchase History (Online + Store)</h3>
+<input id="memberPurchaseSearch" placeholder="Search member name, mobile, username or order number">
+<div id="memberPurchaseHistory"><p class="muted">Loading member purchases...</p></div>
+<h3 style="margin-top:24px">Product-wise Sales</h3>
+<div id="productSalesSummary"><p class="muted">Loading product sales...</p></div>
 <h3 style="margin-top:24px">Recent store bills</h3><div id="storeOrdersList"><p class="muted">Loading store orders...</p></div>
 <h3 style="margin-top:28px">Company Wallet — Product Commission + Binary Matching Overflow</h3>
 <div class="stats">
@@ -188,12 +203,12 @@ el('userSearch').addEventListener('input',()=>{usersPage=1;renderUsers();});el('
 
 
 let editingStoreId=null,shopMembers=[];
-function clearStoreForm(){editingStoreId=null;el('storeCodeInput').value='';el('storeNameInput').value='';el('storeAreaInput').value='';el('storePincodeInput').value='';el('shopMemberSearch').value='';el('shopMemberSelect').value='';el('storeActiveInput').value='true';el('saveStoreBtn').textContent='Assign / Update Shop';}
+function clearStoreForm(){editingStoreId=null;el('storeCodeInput').value='';el('storeNameInput').value='';el('storeAreaInput').value='';el('storePincodeInput').value='';el('storeLatitudeInput').value='';el('storeLongitudeInput').value='';el('storeRadiusInput').value='5';el('shopMemberSearch').value='';el('shopMemberSelect').value='';el('storeActiveInput').value='true';el('saveStoreBtn').textContent='Assign / Update Shop';}
 function renderShopMemberOptions(){const q=(el('shopMemberSearch').value||'').trim().toLowerCase(),sel=el('shopMemberSelect'),keep=sel.value;sel.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='Select registered member';sel.append(first);for(const m of shopMembers.filter(x=>[x.full_name,x.username,x.mobile].some(v=>String(v||'').toLowerCase().includes(q)))){const op=document.createElement('option');op.value=m.id;op.textContent=(m.full_name||'Member')+' · '+(m.username||'No username')+' · '+(m.mobile||'No mobile');sel.append(op)}if(keep&&[...sel.options].some(o=>o.value===keep))sel.value=keep}
 async function loadShopMembers(){const{data,error}=await sb.from('gov_mart_members').select('id,full_name,username,mobile,account_status').order('created_at',{ascending:false}).limit(5000);if(error)throw error;shopMembers=data||[];renderShopMemberOptions()}
-async function loadStores(){const host=el('storesList'),out=el('storesMsg');host.textContent='Loading shops...';out.textContent='';const{data,error}=await sb.from('gov_mart_stores').select('id,store_code,store_name,area,pincode,owner_member_id,auth_user_id,is_active,created_at').order('created_at',{ascending:false});if(error){host.textContent='Could not load shops: '+error.message;out.textContent='Run Shop Owner SQL setup and check admin RLS.';return}host.replaceChildren();if(!data?.length){host.textContent='No shops found. Add a shop and assign an existing member.';return}for(const shop of data){const box=document.createElement('div');box.className='plan';const title=document.createElement('h3');title.textContent=shop.store_name+' · '+shop.store_code;const badge=document.createElement('span');badge.className='pill'+(shop.is_active?'':' off');badge.textContent=shop.is_active?'ACTIVE':'DISABLED';const owner=shopMembers.find(m=>m.id===shop.owner_member_id);const details=document.createElement('p');details.className='muted';details.textContent='Shop Owner: '+(owner?(owner.full_name+' · '+(owner.username||'')+' · '+(owner.mobile||'')):(shop.owner_member_id||'Not assigned'))+' · Area: '+(shop.area||'—')+' · Pincode: '+(shop.pincode||'—');const edit=document.createElement('button');edit.className='secondary';edit.textContent='Edit / Reassign';edit.onclick=()=>{editingStoreId=shop.id;el('storeCodeInput').value=shop.store_code;el('storeNameInput').value=shop.store_name;el('storeAreaInput').value=shop.area||'';el('storePincodeInput').value=shop.pincode||'';el('shopMemberSelect').value=shop.owner_member_id||'';el('storeActiveInput').value=String(shop.is_active);el('saveStoreBtn').textContent='Save Shop Assignment';window.scrollTo({top:0,behavior:'smooth'})};const toggle=document.createElement('button');toggle.className=shop.is_active?'danger':'';toggle.textContent=shop.is_active?'Disable Shop':'Enable Shop';toggle.onclick=async()=>{if(!confirm((shop.is_active?'Disable':'Enable')+' '+shop.store_name+'?'))return;toggle.disabled=true;try{const{error:e}=await sb.from('gov_mart_stores').update({is_active:!shop.is_active}).eq('id',shop.id);if(e)throw e;out.textContent='Shop status updated.';await loadStores()}catch(e){out.textContent='Status update failed: '+e.message}finally{toggle.disabled=false}};box.append(title,badge,details,edit,toggle);host.append(box)}}
+async function loadStores(){const host=el('storesList'),out=el('storesMsg');host.textContent='Loading shops...';out.textContent='';const{data,error}=await sb.from('gov_mart_stores').select('id,store_code,store_name,area,pincode,latitude,longitude,delivery_radius_km,owner_member_id,auth_user_id,is_active,created_at').order('created_at',{ascending:false});if(error){host.textContent='Could not load shops: '+error.message;out.textContent='Run Shop Owner SQL setup and check admin RLS.';return}host.replaceChildren();if(!data?.length){host.textContent='No shops found. Add a shop and assign an existing member.';return}for(const shop of data){const box=document.createElement('div');box.className='plan';const title=document.createElement('h3');title.textContent=shop.store_name+' · '+shop.store_code;const badge=document.createElement('span');badge.className='pill'+(shop.is_active?'':' off');badge.textContent=shop.is_active?'ACTIVE':'DISABLED';const owner=shopMembers.find(m=>m.id===shop.owner_member_id);const details=document.createElement('p');details.className='muted';details.textContent='Shop Owner: '+(owner?(owner.full_name+' · '+(owner.username||'')+' · '+(owner.mobile||'')):(shop.owner_member_id||'Not assigned'))+' · Area: '+(shop.area||'—')+' · Pincode: '+(shop.pincode||'—')+' · GPS: '+(shop.latitude!=null&&shop.longitude!=null?(shop.latitude+', '+shop.longitude):'Not set')+' · Radius: '+(shop.delivery_radius_km||5)+' km';const edit=document.createElement('button');edit.className='secondary';edit.textContent='Edit / Reassign';edit.onclick=()=>{editingStoreId=shop.id;el('storeCodeInput').value=shop.store_code;el('storeNameInput').value=shop.store_name;el('storeAreaInput').value=shop.area||'';el('storePincodeInput').value=shop.pincode||'';el('storeLatitudeInput').value=shop.latitude??'';el('storeLongitudeInput').value=shop.longitude??'';el('storeRadiusInput').value=shop.delivery_radius_km??5;el('shopMemberSelect').value=shop.owner_member_id||'';el('storeActiveInput').value=String(shop.is_active);el('saveStoreBtn').textContent='Save Shop Assignment';window.scrollTo({top:0,behavior:'smooth'})};const toggle=document.createElement('button');toggle.className=shop.is_active?'danger':'';toggle.textContent=shop.is_active?'Disable Shop':'Enable Shop';toggle.onclick=async()=>{if(!confirm((shop.is_active?'Disable':'Enable')+' '+shop.store_name+'?'))return;toggle.disabled=true;try{const{error:e}=await sb.from('gov_mart_stores').update({is_active:!shop.is_active}).eq('id',shop.id);if(e)throw e;out.textContent='Shop status updated.';await loadStores()}catch(e){out.textContent='Status update failed: '+e.message}finally{toggle.disabled=false}};box.append(title,badge,details,edit,toggle);host.append(box)}}
 el('shopMemberSearch').addEventListener('input',renderShopMemberOptions);el('clearStoreFormBtn').onclick=clearStoreForm;el('refreshStoresBtn').onclick=async()=>{try{await Promise.all([loadShopMembers(),loadStores()])}catch(e){el('storesMsg').textContent=e.message}};
-el('saveStoreBtn').onclick=async()=>{const code=el('storeCodeInput').value.trim().toUpperCase(),name=el('storeNameInput').value.trim(),area=el('storeAreaInput').value.trim(),pincode=el('storePincodeInput').value.trim(),ownerId=el('shopMemberSelect').value,active=el('storeActiveInput').value==='true',out=el('storesMsg'),btn=el('saveStoreBtn');if(!/^[A-Z0-9_-]{3,40}$/.test(code)){out.textContent='Shop code 3–40 chars undali (A-Z, 0-9, _ or -).';return}if(!name){out.textContent='Enter shop name.';return}if(pincode&&!/^\d{6}$/.test(pincode)){out.textContent='Enter a valid 6-digit pincode.';return}if(!ownerId){out.textContent='Select an existing registered member as Shop Owner.';return}if(!confirm((editingStoreId?'Update':'Assign')+' '+name+' to selected member?'))return;btn.disabled=true;try{const payload={store_code:code,store_name:name,area:area||null,pincode:pincode||null,owner_member_id:ownerId,is_active:active};const result=editingStoreId?await sb.from('gov_mart_stores').update(payload).eq('id',editingStoreId).select('id').single():await sb.from('gov_mart_stores').insert(payload).select('id').single();if(result.error)throw result.error;out.textContent='Shop assignment saved. Member login -> Member Panel; store.html -> Shop Owner Panel.';clearStoreForm();await loadStores()}catch(e){out.textContent='Shop assignment failed: '+(e.message||String(e))+' — confirm Shop Owner SQL migration and admin policies.'}finally{btn.disabled=false}};
+el('saveStoreBtn').onclick=async()=>{const code=el('storeCodeInput').value.trim().toUpperCase(),name=el('storeNameInput').value.trim(),area=el('storeAreaInput').value.trim(),pincode=el('storePincodeInput').value.trim(),latitudeRaw=el('storeLatitudeInput').value.trim(),longitudeRaw=el('storeLongitudeInput').value.trim(),radius=Number(el('storeRadiusInput').value||5),ownerId=el('shopMemberSelect').value,active=el('storeActiveInput').value==='true',out=el('storesMsg'),btn=el('saveStoreBtn');if(!/^[A-Z0-9_-]{3,40}$/.test(code)){out.textContent='Shop code 3–40 chars undali (A-Z, 0-9, _ or -).';return}if(!name){out.textContent='Enter shop name.';return}if(pincode&&!/^\d{6}$/.test(pincode)){out.textContent='Enter a valid 6-digit pincode.';return}const latitude=latitudeRaw===''?null:Number(latitudeRaw),longitude=longitudeRaw===''?null:Number(longitudeRaw);if((latitude===null)!==(longitude===null)|| (latitude!==null&&(!Number.isFinite(latitude)||latitude < -90||latitude>90)) || (longitude!==null&&(!Number.isFinite(longitude)||longitude < -180||longitude>180))){out.textContent='Enter valid Latitude and Longitude together.';return}if(!Number.isFinite(radius)||radius<0.5||radius>50){out.textContent='Delivery radius must be 0.5 to 50 KM.';return}if(!ownerId){out.textContent='Select an existing registered member as Shop Owner.';return}if(!confirm((editingStoreId?'Update':'Assign')+' '+name+' to selected member?'))return;btn.disabled=true;try{const payload={store_code:code,store_name:name,area:area||null,pincode:pincode||null,latitude,longitude,delivery_radius_km:radius,owner_member_id:ownerId,is_active:active};const result=editingStoreId?await sb.from('gov_mart_stores').update(payload).eq('id',editingStoreId).select('id').single():await sb.from('gov_mart_stores').insert(payload).select('id').single();if(result.error)throw result.error;out.textContent='Shop assignment saved. Member login -> Member Panel; store.html -> Shop Owner Panel.';clearStoreForm();await loadStores()}catch(e){out.textContent='Shop assignment failed: '+(e.message||String(e))+' — confirm Shop Owner SQL migration and admin policies.'}finally{btn.disabled=false}};
 let editingProductId=null;
 function clearProductForm(){editingProductId=null;['prodBarcode','prodName','prodCategory','prodImage','prodMrp'].forEach(id=>el(id).value='');el('prodImageFile').value='';el('prodUnit').value='';el('prodPrice').value='';el('prodProfit').value='0';el('prodStock').value='0';el('saveProductBtn').textContent='Save Product';}
 async function loadAdminProducts(){
@@ -213,24 +228,32 @@ function parseCsv(text){const rows=[];let row=[],field='',quoted=false;for(let i
 el('productCsvFile').onchange=async ev=>{const file=ev.target.files?.[0];if(!file)return;const out=el('productsAdminMsg');try{const rows=parseCsv(await file.text());if(rows.length<2)throw new Error('CSV has no product rows.');const norm=s=>String(s||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');const headers=rows[0].map(norm),col=(r,...names)=>{const i=headers.findIndex(h=>names.includes(h));return i<0?'':String(r[i]??'').trim()};let saved=0,failed=[];for(let i=1;i<rows.length;i++){const r=rows[i],sku=col(r,'barcode','sku','barcode sku'),product_name=col(r,'productname','name');if(!sku||!product_name){failed.push('Row '+(i+1)+': barcode/name missing');continue}const selling_price=Number(col(r,'storesellingprice','sellingprice','price')),mrpRaw=col(r,'mrp','maximumretailprice','maximumretailpriceinr'),mrp=mrpRaw===''?selling_price:Number(mrpRaw),net_profit=Number(col(r,'netprofit','companyspreadstoremargin','profit')||0),stock_quantity=Number(col(r,'stockquantity','stock'));if(!Number.isFinite(selling_price)||selling_price<0||!Number.isFinite(mrp)||mrp<selling_price||!Number.isFinite(net_profit)||net_profit<0||!Number.isInteger(stock_quantity)||stock_quantity<0){failed.push('Row '+(i+1)+': invalid price/profit/stock');continue}const payload={sku,product_name,category:col(r,'category'),unit:col(r,'unit')||'pcs',mrp,selling_price,net_profit,stock_quantity,image_url:col(r,'imageurl')||null,is_active:true};const existing=await sb.from('gov_mart_products').select('id').eq('sku',sku).maybeSingle();if(existing.error){failed.push('Row '+(i+1)+': '+existing.error.message);continue}const result=existing.data?.id?await sb.from('gov_mart_products').update(payload).eq('id',existing.data.id):await sb.from('gov_mart_products').insert(payload);if(result.error)failed.push('Row '+(i+1)+': '+result.error.message);else saved++}out.textContent='Import finished. Saved/updated: '+saved+'. '+(failed.length?'Issues: '+failed.slice(0,8).join(' | '):'No row errors.');await loadAdminProducts()}catch(e){out.textContent='CSV import failed: '+e.message}finally{ev.target.value=''}};
 
 
-let cachedStoreOrders=[], cachedStoreOrderItems=[], cachedStoreDirectory=[], cachedOnlineOrders=[], cachedOnlineOrderItems=[];
+let cachedStoreOrders=[], cachedStoreOrderItems=[], cachedStoreDirectory=[], cachedOnlineOrders=[], cachedOnlineOrderItems=[], cachedStoreInventory=[], cachedStoreProducts=[];
 const gmMoney = n => '₹' + Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 function localDateKey(v){const d=new Date(v);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 async function loadStoreOrders(){
  const msg=el('storeOrdersMsg'), ordersHost=el('storeOrdersList'), businessHost=el('storeBusinessList');
  msg.textContent='Loading store orders and totals...';ordersHost.textContent='Loading...';businessHost.textContent='Loading...';
  try{
-  const [ordersRes,storesRes,itemsRes,onlineRes,onlineItemsRes]=await Promise.all([
+  const [ordersRes,storesRes,itemsRes,onlineRes,onlineItemsRes,inventoryRes]=await Promise.all([
    sb.from('gov_mart_store_orders').select('id,order_number,store_id,member_id,member_name,member_mobile,total_amount,payment_method,payment_reference,order_status,created_by,created_at').order('created_at',{ascending:false}).limit(2000),
    sb.from('gov_mart_stores').select('id,store_code,store_name,is_active').order('store_name'),
-   sb.from('gov_mart_store_order_items').select('id,order_id,product_name,sku,quantity,unit_price,line_total').limit(5000),
+   sb.from('gov_mart_store_order_items').select('id,order_id,product_id,product_name,sku,quantity,unit_price,line_total').limit(5000),
    sb.from('gov_mart_orders').select('id,order_number,member_id,total_amount,order_status,payment_method,payment_status,delivery_address,contact_mobile,created_at').order('created_at',{ascending:false}).limit(2000),
-   sb.from('gov_mart_order_items').select('id,order_id,product_name,sku,quantity,unit_price,line_total').limit(5000)
+   sb.from('gov_mart_order_items').select('id,order_id,product_id,product_name,sku,quantity,unit_price,line_total').limit(5000),
+   sb.from('gov_mart_store_inventory').select('id,store_id,product_id,barcode,selling_price,purchase_price,stock_quantity,is_active').limit(5000)
   ]);
-  const err=[ordersRes.error,storesRes.error,itemsRes.error,onlineRes.error,onlineItemsRes.error].find(Boolean);
+  const err=[ordersRes.error,storesRes.error,itemsRes.error,onlineRes.error,onlineItemsRes.error,inventoryRes.error].find(Boolean);
   if(err)throw err;
   cachedStoreOrders=ordersRes.data||[];cachedStoreDirectory=storesRes.data||[];cachedStoreOrderItems=itemsRes.data||[];
-  cachedOnlineOrders=onlineRes.data||[];cachedOnlineOrderItems=onlineItemsRes.data||[];
+  cachedOnlineOrders=onlineRes.data||[];cachedOnlineOrderItems=onlineItemsRes.data||[];cachedStoreInventory=inventoryRes.data||[];
+  const invProductIds=[...new Set(cachedStoreInventory.map(x=>x.product_id).filter(Boolean).map(String))];
+  cachedStoreProducts=[];
+  for(let i=0;i<invProductIds.length;i+=200){
+   const batch=invProductIds.slice(i,i+200);
+   const {data:prodRows,error:prodErr}=await sb.from('gov_mart_products').select('id,product_name,sku,category,unit,image_url,net_profit,mrp').in('id',batch);
+   if(prodErr)throw prodErr;cachedStoreProducts.push(...(prodRows||[]));
+  }
   const memberIds=[...new Set(cachedOnlineOrders.map(o=>o.member_id).filter(Boolean).map(String))];
   window.__govOnlineMemberMap=new Map();
   for(let i=0;i<memberIds.length;i+=200){
@@ -243,7 +266,7 @@ async function loadStoreOrders(){
   filter.replaceChildren();const all=document.createElement('option');all.value='all';all.textContent='All stores';filter.append(all);
   for(const st of cachedStoreDirectory){const o=document.createElement('option');o.value=st.id;o.textContent=(st.store_name||'Store')+' · '+(st.store_code||'');filter.append(o)}
   if([...filter.options].some(o=>o.value===prior))filter.value=prior;
-  renderStoreOrders();renderOnlineOrders();loadCompanyWallet();
+  renderStoreOrders();renderOnlineOrders();renderStoreInventoryAdmin();renderMemberPurchaseHistory();renderProductSalesSummary();loadCompanyWallet();
   msg.textContent='Loaded '+cachedStoreOrders.length+' store bills and '+cachedOnlineOrders.length+' online orders. Showing up to 2,000 latest records; refresh to reload.';
  }catch(e){
   ordersHost.textContent='Could not load store orders: '+(e.message||'Unknown error');
@@ -398,6 +421,69 @@ function renderStoreOrders(){
   box.append(title,details,itemLine);ordersHost.append(box);
  }
 }
+
+function renderStoreInventoryAdmin(){
+ const host=el('storeInventoryAdmin');if(!host)return;host.replaceChildren();
+ const stores=new Map(cachedStoreDirectory.map(s=>[String(s.id),s]));
+ const products=new Map(cachedStoreProducts.map(p=>[String(p.id),p]));
+ if(!cachedStoreInventory.length){host.textContent='No shop inventory rows found.';return}
+ for(const inv of cachedStoreInventory){
+  const st=stores.get(String(inv.store_id))||{},p=products.get(String(inv.product_id))||{};
+  const box=document.createElement('div');box.className='plan';
+  const title=document.createElement('strong');title.textContent=(st.store_name||'Shop')+' · '+(p.product_name||'Product unavailable');
+  const details=document.createElement('p');details.className='muted';
+  details.textContent='Barcode: '+(inv.barcode||p.sku||'—')+' · Category: '+(p.category||'—')+' · Unit: '+(p.unit||'—')+' · Purchase: '+gmMoney(inv.purchase_price)+' · Selling: '+gmMoney(inv.selling_price)+' · Net Profit: '+gmMoney(p.net_profit)+' · Stock: '+Number(inv.stock_quantity||0)+' · '+(inv.is_active?'ACTIVE':'INACTIVE');
+  box.append(title,details);host.append(box);
+ }
+}
+function renderMemberPurchaseHistory(){
+ const host=el('memberPurchaseHistory');if(!host)return;host.replaceChildren();
+ const q=(el('memberPurchaseSearch')?.value||'').trim().toLowerCase();
+ const storeMap=new Map(cachedStoreDirectory.map(s=>[String(s.id),s]));
+ const onlineMemberMap=window.__govOnlineMemberMap||new Map();
+ const rows=[];
+ for(const o of cachedStoreOrders){
+  const items=cachedStoreOrderItems.filter(i=>String(i.order_id)===String(o.id));
+  const st=storeMap.get(String(o.store_id))||{};
+  rows.push({source:'STORE',order:o,member:o.member_name||'Member',mobile:o.member_mobile||'',store:st.store_name||'Store',items});
+ }
+ for(const o of cachedOnlineOrders){
+  const m=onlineMemberMap.get(String(o.member_id))||{};
+  const items=cachedOnlineOrderItems.filter(i=>String(i.order_id)===String(o.id));
+  rows.push({source:'ONLINE',order:o,member:m.full_name||'Member',mobile:o.contact_mobile||'',username:m.username||'',store:'Online order',items});
+ }
+ const filtered=rows.filter(x=>[x.member,x.mobile,x.username,x.order.order_number,x.source,x.store].join(' ').toLowerCase().includes(q)).sort((a,b)=>new Date(b.order.created_at)-new Date(a.order.created_at));
+ if(!filtered.length){host.textContent='No member purchases match this search.';return}
+ for(const x of filtered.slice(0,500)){
+  const box=document.createElement('div');box.className='plan';
+  const title=document.createElement('strong');title.textContent=x.source+' · '+(x.order.order_number||x.order.id)+' · '+gmMoney(x.order.total_amount);
+  const details=document.createElement('p');details.className='muted';
+  details.textContent='Member: '+x.member+(x.username?' (@'+x.username+')':'')+' · Mobile: '+(x.mobile||'—')+' · '+x.store+' · '+new Date(x.order.created_at).toLocaleString()+' · Payment: '+String(x.order.payment_method||'—').toUpperCase()+' · Status: '+String(x.order.order_status||'—').toUpperCase();
+  const itemLine=document.createElement('p');itemLine.className='muted';itemLine.textContent=x.items.length?'Products: '+x.items.map(i=>(i.product_name||'Product')+' × '+i.quantity+' = '+gmMoney(i.line_total)).join(' · '):'Product item details unavailable';
+  box.append(title,details,itemLine);host.append(box);
+ }
+}
+function renderProductSalesSummary(){
+ const host=el('productSalesSummary');if(!host)return;host.replaceChildren();
+ const sums=new Map();
+ function add(items,source){for(const i of items){const key=(i.product_id||i.sku||i.product_name||'unknown')+'|'+source;const old=sums.get(key)||{name:i.product_name||'Product',sku:i.sku||'',source,qty:0,sales:0};old.qty+=Number(i.quantity||0);old.sales+=Number(i.line_total||0);sums.set(key,old)}}
+ add(cachedStoreOrderItems,'STORE');add(cachedOnlineOrderItems,'ONLINE');
+ if(!sums.size){host.textContent='No product sales recorded yet.';return}
+ for(const x of [...sums.values()].sort((a,b)=>b.sales-a.sales)){
+  const row=document.createElement('div');row.className='row';
+  const left=document.createElement('span');left.textContent=x.name+' · '+x.source+' · Qty '+x.qty;
+  const right=document.createElement('b');right.textContent=gmMoney(x.sales);
+  row.append(left,right);host.append(row);
+ }
+ const online=cachedOnlineOrders.filter(o=>!['cancelled','canceled','rejected'].includes(String(o.order_status||'').toLowerCase()));
+ const store=cachedStoreOrders.filter(o=>!['cancelled','canceled','rejected'].includes(String(o.order_status||'').toLowerCase()));
+ el('onlineSalesAll').textContent=gmMoney(online.reduce((s,o)=>s+Number(o.total_amount||0),0));
+ el('onlineOrdersAll').textContent=String(online.length);
+ el('counterSalesAll').textContent=gmMoney(store.reduce((s,o)=>s+Number(o.total_amount||0),0));
+ el('counterOrdersAll').textContent=String(store.length);
+}
+if(el('memberPurchaseSearch'))el('memberPurchaseSearch').addEventListener('input',renderMemberPurchaseHistory);
+
 if(el('refreshStoreOrders'))el('refreshStoreOrders').onclick=()=>{loadStoreOrders();loadCompanyWallet()};
 if(el('storeOrderFilter'))el('storeOrderFilter').onchange=renderStoreOrders;
 if(el('storeOrderSearch'))el('storeOrderSearch').oninput=renderStoreOrders;

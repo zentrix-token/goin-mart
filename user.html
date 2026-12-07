@@ -51,6 +51,7 @@
 .withdraw-success{display:block!important;background:#e8f7ee!important;border:1px solid #168348!important;border-left:5px solid #168348!important;border-radius:10px!important;color:#14532d!important;font-weight:700!important;padding:14px 16px!important;margin:14px 0!important;line-height:1.55!important;box-shadow:0 2px 8px rgba(22,131,72,.12)!important}
 .withdraw-error{display:block!important;background:#fff0f0!important;border:1px solid #dc2626!important;border-left:5px solid #dc2626!important;border-radius:10px!important;color:#991b1b!important;font-weight:700!important;padding:14px 16px!important;margin:14px 0!important;line-height:1.55!important}
 </style></head><body>
+
 <section id="loading" class="card" style="max-width:500px;margin:50px auto"><h2>GOV MART</h2><p class="mut">Checking your secure session...</p></section>
 <section id="signedOut" class="card hidden" style="max-width:500px;margin:50px auto"><h2>Login required</h2><p class="mut" id="signedOutMessage">Please sign in with your GOV MART member account.</p><button class="btn" onclick="location.href='login.html'">Go to Login</button> <button class="btn secondary" onclick="location.href='index.html'">Home</button></section>
 <section id="app" class="layout hidden"><aside><div class="brand"><div class="logo">GM</div><div>GOV MART<div class="mut">Shop Smart. Save More.</div></div></div><nav class="nav" id="sidenav"></nav><div class="aside-note">MEMBER PORTAL<br><b>GOV MART</b><br>Secure member dashboard</div></aside>
@@ -58,7 +59,23 @@
 <div id="dashboard" class="page active"><section class="welcome"><div class="eyebrow" style="color:#cbd9eb">YOUR ACCOUNT</div><h2>Welcome back, <span id="welcomeName">Member</span> 👋</h2><p>Your Membership Overview.</p><p>Username: <b id="welcomeUser">—</b></p><div class="welcomefoot"><div><div class="mut" style="color:#cbd9eb">ACCOUNT STATUS</div><span class="status" id="statusValue">—</span></div><div style="text-align:right"><div class="mut" style="color:#cbd9eb">REFERRAL CODE</div><b id="welcomeReferral">—</b></div></div></section>
 <div class="stats"><div class="stat"><div class="stat-label">Wallet Balance</div><div class="stat-num" id="dashboardWalletBalance">₹0.00</div><div class="small">Available balance</div></div><div class="stat"><div class="stat-label">My Referrals</div><div class="stat-num" id="directReferralCount">—</div><div class="small">Direct members</div></div><div class="stat"><div class="stat-label">My Team</div><div class="stat-num" id="totalTeamCount">—</div><div class="small" id="teamCountSummary">Left — · Right —</div></div><div class="stat"><div class="stat-label">Current Plan</div><div class="stat-num" id="currentPlan">Not Active</div><div class="small">Plan activation not connected</div></div></div>
 <div class="content-grid"><div class="card panel"><h3>Quick Actions</h3><div class="quickgrid"><button class="quick" data-go="shop"><span class="ico">🛒</span><b>Shop Now</b><small>Browse groceries</small></button><button class="quick" data-go="plan"><span class="ico">▣</span><b>My Plan</b><small>Membership options</small></button><button class="quick" data-go="referrals"><span class="ico">♧</span><b>Refer Friends</b><small>Referral links</small></button><button class="quick" data-go="team"><span class="ico">⑂</span><b>My Team</b><small>Left & right</small></button><button class="quick" data-go="wallet"><span class="ico">◉</span><b>My Wallet</b><small>Balance details</small></button><button class="quick" data-go="support"><span class="ico">?</span><b>Support</b><small>Get help</small></button></div></div><div><div class="card panel"><h3>Membership Snapshot</h3><span class="pill">AVAILABLE PLANS</span><p class="price" id="snapshotPrice">Choose a plan</p><p class="mut">View plan amounts and ROI settings managed by GOV MART.</p><button class="btn" data-go="plan">Explore Plans</button></div><div class="card panel"><h3>Binary Team</h3><div class="team"><div><span class="mut">Active / Total Left</span><b id="dashboardLeftCount">—</b></div><div><span class="mut">Active / Total Right</span><b id="dashboardRightCount">—</b></div></div><p class="mut">Counts are loaded through a secure database function.</p><button class="btn secondary" data-go="team">View Team</button></div></div></div></div>
-<div id="shop" class="page"><div class="card"><div class="sectionhead"><h2>Grocery Store</h2><span class="pill">LIVE PRODUCTS</span></div><p class="mut">Products and prices are managed by GOV MART admin. Add items to your cart and submit your order below.</p><input id="shopSearch" placeholder="Search product name, category or barcode" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;margin:6px 0 12px"><div class="productgrid" id="liveProducts"><div class="empty">Loading products...</div></div><p class="mut" id="shopMessage" role="status" aria-live="polite"></p></div><div class="card panel"><div class="sectionhead"><h2>My Cart</h2><span class="pill" id="shopCartCount">0 ITEMS</span></div><div id="shopCart"><div class="empty">Your cart is empty.</div></div><div class="rowline"><b>Order total</b><b id="shopCartTotal">₹0.00</b></div><h3 style="margin-top:18px">Delivery details</h3><label for="shopContactMobile">Contact mobile</label><input id="shopContactMobile" inputmode="tel" maxlength="20" placeholder="Mobile number" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"><label for="shopDeliveryAddress">Delivery address</label><textarea id="shopDeliveryAddress" rows="3" maxlength="500" placeholder="House no, street, village/town, district, PIN code" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;font:inherit"></textarea><label for="shopPaymentMethod">Payment method</label><select id="shopPaymentMethod" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"><option value="cod">Cash on delivery</option><option value="upi">UPI (payment confirmation handled separately)</option></select><button class="btn" id="placeShopOrder" style="width:100%;margin-top:12px" disabled>Place Order</button><p class="mut" id="checkoutMessage" role="status" aria-live="polite">Add products to begin checkout.</p></div></div>
+<div id="shop" class="page"><div class="card"><div class="sectionhead"><h2>Grocery Store</h2><span class="pill">LIVE PRODUCTS</span></div><p class="mut">Products and prices are managed by GOV MART admin. Choose your location to see nearby shop products, or Global Products when no shop is available.</p>
+<div id="shopLocationBox" style="border:1px solid var(--line);background:var(--pale);border-radius:13px;padding:14px;margin:12px 0">
+ <div style="display:flex;align-items:center;gap:8px;font-weight:800"><span>📍</span><span>Shopping location</span></div>
+ <div id="shopLocationStatus" class="mut" style="margin:6px 0 10px">Detecting your current location…</div>
+ <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px">
+  <input id="shopPincodeInput" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit pincode" style="min-width:0;padding:12px;border:1px solid var(--line);border-radius:9px;font-size:16px">
+  <button class="btn secondary" id="findPincodeShops" type="button">Find</button>
+ </div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+  <button class="btn" id="useCurrentLocation" type="button">Use My Current Location</button>
+  <button class="btn secondary" id="changeLocationBtn" type="button">Change Location</button>
+ </div>
+ <div class="mut" style="margin-top:7px">Location lookup uses GPS when allowed. If permission is denied, enter your pincode manually. Map data © OpenStreetMap contributors.</div>
+ <div id="availableShopList" style="margin-top:10px"></div>
+ <div id="selectedShopSummary" class="mut" style="margin-top:8px"></div>
+</div>
+<input id="shopSearch" placeholder="Search product name, category or barcode" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;margin:6px 0 12px"><div class="productgrid" id="liveProducts"><div class="empty">Loading products...</div></div><p class="mut" id="shopMessage" role="status" aria-live="polite"></p></div><div class="card panel"><div class="sectionhead"><h2>My Cart</h2><span class="pill" id="shopCartCount">0 ITEMS</span></div><div id="shopCart"><div class="empty">Your cart is empty.</div></div><div class="rowline"><b>Order total</b><b id="shopCartTotal">₹0.00</b></div><h3 style="margin-top:18px">Delivery details</h3><label for="shopContactMobile">Contact mobile</label><input id="shopContactMobile" inputmode="tel" maxlength="20" placeholder="Mobile number" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"><label for="shopDeliveryAddress">Delivery address</label><textarea id="shopDeliveryAddress" rows="3" maxlength="500" placeholder="House no, street, village/town, district, PIN code" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;font:inherit"></textarea><label for="shopFulfillmentType">Order fulfilment</label><select id="shopFulfillmentType" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"><option value="delivery">Home delivery</option><option value="store_pickup">Store pickup</option></select><label for="shopPaymentMethod">Payment method</label><select id="shopPaymentMethod" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"><option value="cod">Cash on delivery</option><option value="upi">UPI (payment confirmation handled separately)</option></select><button class="btn" id="placeShopOrder" style="width:100%;margin-top:12px" disabled>Place Order</button><p class="mut" id="checkoutMessage" role="status" aria-live="polite">Add products to begin checkout.</p></div></div>
 <div id="plan" class="page"><div class="card"><div class="sectionhead"><h2>Membership Plans</h2><span class="pill">ADMIN CONFIGURED</span></div><p class="mut">Your current plan is highlighted. Only higher-priced plans are available for upgrade. Pay the difference? No — pay the full displayed upgrade plan amount, then submit payment proof for admin approval.</p><div id="currentPlanBanner" class="note">Checking current membership...</div><div id="plansList" class="plan-grid"><p class="mut">Loading plans...</p></div><button class="btn" id="payPlanBtn" style="width:100%;margin-top:14px">Select Upgrade Plan</button><p class="mut" id="planMessage" role="status" aria-live="polite">Select a plan, make a manual payment, then submit the UTR/reference for admin verification.</p></div><div class="card panel"><h3>Manual Deposit Payment</h3><div id="depositPaymentDetails" class="mut">Loading current payment details...</div><div id="depositQrWrap" class="hidden" style="margin:12px 0"><img id="depositQr" alt="GOV MART payment QR code" style="max-width:240px;width:100%;border:1px solid var(--line);border-radius:12px"></div><label for="depositUtr">UTR / Transaction Reference</label><input id="depositUtr" maxlength="120" placeholder="Enter payment reference" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;margin:6px 0 10px"><label for="depositProof">Payment screenshot (optional)</label><input id="depositProof" type="file" accept="image/png,image/jpeg,image/webp" style="width:100%;margin:6px 0 12px"><button class="btn" id="submitDeposit">Submit Payment / Upgrade Request</button><p class="mut" id="depositMessage" role="status" aria-live="polite"></p><div id="myDeposits"></div></div></div>
 <div id="referrals" class="page"><div class="card panel"><div class="sectionhead"><h2>My Referrals</h2><span class="pill">DIRECT MEMBERS</span></div><p class="mut">Share your referral links and view members who registered directly under your referral code.</p><div class="field refbox"><label for="leftLink">Left Referral Link</label><div class="refrow"><input id="leftLink" readonly><button class="btn secondary" id="copyLeft">Copy Left Link</button></div></div><div class="field refbox"><label for="rightLink">Right Referral Link</label><div class="refrow"><input id="rightLink" readonly><button class="btn secondary" id="copyRight">Copy Right Link</button></div></div><div class="field"><div class="lab">Your Referral Code</div><div class="val" id="referralValue">—</div></div><div class="note">Only limited profile fields are shown. Mobile numbers and private account details are not displayed.</div></div><div class="card panel"><div class="sectionhead"><h2>Direct Members</h2><button class="btn secondary" id="refreshReferrals">Refresh</button></div><div class="mut" id="referralListStatus" role="status" aria-live="polite">Loading direct members...</div><div id="referralList"></div></div></div>
 <div id="team" class="page"><div class="card"><div class="sectionhead"><h2>Binary Team</h2><span class="pill">TEAM OVERVIEW</span></div><div class="fields"><div class="field"><div class="lab">My Sponsor</div><div class="val" id="parentValue">—</div></div><div class="field"><div class="lab">Your Placement</div><div class="val" id="sideValue">—</div></div></div><div class="team" style="margin-top:14px"><div><span class="mut">Left team members</span><b id="leftTeamCount">—</b></div><div><span class="mut">Right team members</span><b id="rightTeamCount">—</b></div></div><div class="field" style="margin-top:12px"><div class="lab">Total team members</div><div class="val" id="teamTotalDetail">—</div></div><div class="note" id="teamCountNote">Counts are loaded securely from the member database.</div></div><div class="card panel"><div class="sectionhead"><h2>Binary Tree View</h2><button class="btn secondary" id="refreshBinaryTree">Refresh Tree</button></div><p class="mut" id="binaryTreeMessage">Loading your placement tree...</p><div id="binaryTreeRoot"></div><div class="tree-columns"><div class="tree-side"><h3>LEFT BRANCH</h3><div id="binaryLeftBranch"></div></div><div class="tree-side"><h3>RIGHT BRANCH</h3><div id="binaryRightBranch"></div></div></div></div></div>
@@ -313,11 +330,232 @@ document.getElementById('changePasswordBtn').onclick=async()=>{const msg=documen
 // Live grocery catalogue and customer checkout. All stock changes are performed by the database RPC.
 let shopProducts=[],shopCart=new Map();
 function shopMoney(n){return '₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
-async function loadShopProducts(){const host=document.getElementById('liveProducts'),msg=document.getElementById('shopMessage');if(!host||!sb)return;host.innerHTML='<div class="empty">Loading products...</div>';let {data,error}=await sb.from('gov_mart_products').select('id,sku,product_name,category,unit,mrp,selling_price,stock_quantity,image_url,is_active').eq('is_active',true).order('product_name').limit(500);if(error&&/mrp|column/i.test(error.message||'')){({data,error}=await sb.from('gov_mart_products').select('id,sku,product_name,category,unit,selling_price,stock_quantity,image_url,is_active').eq('is_active',true).order('product_name').limit(500));}if(error){host.innerHTML='';const e=document.createElement('div');e.className='empty';e.textContent='Products could not load: '+error.message+' — check product table read policy.';host.append(e);msg.textContent='';return}shopProducts=data||[];renderShopProducts()}
+
+let shopLocationState={pincode:'',latitude:null,longitude:null,storeId:null,source:'global'};
+let shopLocationReady=false,shopLocationInitPromise=null,availableShopRows=[],locationSearchCompleted=false;
+function setShopLocationStatus(text){const e=document.getElementById('shopLocationStatus');if(e)e.textContent=text}
+function shopDistanceLabel(v){return v==null?'Distance unavailable':Number(v).toFixed(1)+' km away'}
+function renderAvailableShops(){
+ const host=document.getElementById('availableShopList');if(!host)return;host.replaceChildren();
+ if(!availableShopRows.length){const p=document.createElement('div');p.className='mut';p.textContent='No GOV MART shop found for this location. Global Products will be shown.';host.append(p);return}
+ if(availableShopRows.length>1){const h=document.createElement('b');h.textContent='Choose a nearby shop';h.style.display='block';h.style.marginBottom='7px';host.append(h)}
+ for(const shop of availableShopRows){
+  const card=document.createElement('div');card.style.cssText='background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:7px 0';
+  const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap';
+  const name=document.createElement('b');name.textContent=shop.store_name||'GOV MART Shop';
+  const distance=document.createElement('span');distance.className='mut';distance.textContent=shopDistanceLabel(shop.distance_km);
+  row.append(name,distance);card.append(row);
+  const meta=document.createElement('div');meta.className='mut';meta.textContent=(shop.area||'')+(shop.pincode?' · PIN '+shop.pincode:'')+(shop.delivery_radius_km?' · Delivery radius '+shop.delivery_radius_km+' km':'');
+  card.append(meta);
+  const btn=document.createElement('button');btn.type='button';btn.className='btn '+(String(shop.id)===String(shopLocationState.storeId)?'':'secondary');btn.style.marginTop='8px';btn.textContent=String(shop.id)===String(shopLocationState.storeId)?'Selected Shop':'Select This Shop';
+  btn.onclick=()=>selectShopForLocation(shop);card.append(btn);host.append(card);
+ }
+}
+async function persistShopLocation(){
+ if(!sb)return;
+ const {error}=await sb.rpc('gov_mart_save_member_location',{
+  p_pincode:shopLocationState.pincode||null,
+  p_latitude:shopLocationState.latitude,
+  p_longitude:shopLocationState.longitude,
+  p_selected_store_id:shopLocationState.storeId
+ });
+ if(error)throw error;
+}
+async function getShopRowsForLocation(){
+ const {data,error}=await sb.rpc('gov_mart_get_nearby_shops',{
+  p_pincode:shopLocationState.pincode||null,
+  p_latitude:shopLocationState.latitude,
+  p_longitude:shopLocationState.longitude
+ });
+ if(error)throw error;
+ availableShopRows=Array.isArray(data)?data:(typeof data==='string'?JSON.parse(data||'[]'):[]);
+ availableShopRows.sort((a,b)=>{
+  if(a.distance_km==null&&b.distance_km==null)return 0;
+  if(a.distance_km==null)return 1;if(b.distance_km==null)return -1;
+  return Number(a.distance_km)-Number(b.distance_km);
+ });
+}
+async function selectShopForLocation(shop){
+ shopLocationState.storeId=shop?shop.id:null;
+ shopLocationState.source=shop?'shop':'global';
+ await persistShopLocation();
+ renderAvailableShops();
+ const summary=document.getElementById('selectedShopSummary');
+ if(summary)summary.textContent=shop?'Selected: '+shop.store_name+' · '+shopDistanceLabel(shop.distance_km):'No shop selected. Showing GOV MART Global Products.';
+ await loadShopProducts();
+}
+async function resolvePincodeFromCoordinates(lat,lon){
+ const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon);
+ const response=await fetch(url,{headers:{'Accept':'application/json','Accept-Language':'en'}});
+ if(!response.ok)throw new Error('Pincode lookup service unavailable');
+ const data=await response.json();
+ const a=data.address||{};
+ return String(a.postcode||a.postal_code||'').replace(/\D/g,'').slice(0,6);
+}
+async function searchShopsAtCurrentLocation(lat,lon,detectedPin){
+ locationSearchCompleted=true;shopLocationState.latitude=lat;shopLocationState.longitude=lon;
+ if(detectedPin&&/^\d{6}$/.test(detectedPin))shopLocationState.pincode=detectedPin;
+ document.getElementById('shopPincodeInput').value=shopLocationState.pincode||'';
+ await getShopRowsForLocation();
+ if(availableShopRows.length===1){
+  shopLocationState.storeId=availableShopRows[0].id;shopLocationState.source='shop';
+  await persistShopLocation();
+  setShopLocationStatus('Location detected · PIN '+(shopLocationState.pincode||'not detected')+' · One GOV MART shop found.');
+  document.getElementById('selectedShopSummary').textContent='Selected: '+availableShopRows[0].store_name+' · '+shopDistanceLabel(availableShopRows[0].distance_km);
+ }else if(availableShopRows.length>1){
+  const saved=availableShopRows.find(x=>String(x.id)===String(shopLocationState.storeId));
+  if(!saved){shopLocationState.storeId=null;shopLocationState.source='choose'}
+  setShopLocationStatus('Location detected · PIN '+(shopLocationState.pincode||'not detected')+' · '+availableShopRows.length+' shops found. Choose one below.');
+  document.getElementById('selectedShopSummary').textContent=saved?'Previously selected: '+saved.store_name:'Please select your preferred nearby shop.';
+ }else{
+  shopLocationState.storeId=null;shopLocationState.source='global';
+  await persistShopLocation();
+  setShopLocationStatus('Location detected · '+(shopLocationState.pincode?'PIN '+shopLocationState.pincode+' · ':'')+'No nearby shop found. Global Products will be displayed.');
+  document.getElementById('selectedShopSummary').textContent='GOV MART Global Products selected.';
+ }
+ await persistShopLocation();renderAvailableShops();
+}
+async function detectMemberLocation(){
+ setShopLocationStatus('Requesting your current location…');
+ if(!navigator.geolocation)throw new Error('GPS is not supported by this browser. Enter your pincode manually.');
+ const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:12000,maximumAge:300000}));
+ const lat=Number(pos.coords.latitude),lon=Number(pos.coords.longitude);
+ let pin='';
+ try{pin=await resolvePincodeFromCoordinates(lat,lon)}catch(e){console.warn('Reverse pincode lookup:',e.message)}
+ await searchShopsAtCurrentLocation(lat,lon,pin);shopLocationReady=true;
+ if(!pin)setShopLocationStatus('GPS location detected. Pincode could not be identified automatically; nearby shops are searched by distance. You can enter your pincode manually.');
+}
+async function findShopsByManualPincode(){
+ const pin=document.getElementById('shopPincodeInput').value.trim();
+ if(!/^\d{6}$/.test(pin)){setShopLocationStatus('Enter a valid 6-digit pincode.');return}
+ locationSearchCompleted=true;shopLocationState={pincode:pin,latitude:null,longitude:null,storeId:null,source:'global'};
+ setShopLocationStatus('Searching GOV MART shops for PIN '+pin+'…');
+ try{
+  await getShopRowsForLocation();
+  if(availableShopRows.length===1){
+   shopLocationState.storeId=availableShopRows[0].id;shopLocationState.source='shop';
+   await persistShopLocation();
+   setShopLocationStatus('One GOV MART shop found for PIN '+pin+'.');
+   document.getElementById('selectedShopSummary').textContent='Selected: '+availableShopRows[0].store_name;
+  }else if(availableShopRows.length>1){
+   const prior=availableShopRows.find(x=>String(x.id)===String(shopLocationState.storeId));
+   if(!prior)shopLocationState.storeId=null;
+   setShopLocationStatus(availableShopRows.length+' shops found for PIN '+pin+'. Select your preferred shop based on distance.');
+   document.getElementById('selectedShopSummary').textContent='Choose one shop from the list below.';
+  }else{
+   shopLocationState.storeId=null;shopLocationState.source='global';
+   await persistShopLocation();
+   setShopLocationStatus('No shop found for PIN '+pin+'. Showing GOV MART Global Products.');
+   document.getElementById('selectedShopSummary').textContent='GOV MART Global Products selected.';
+  }
+  renderAvailableShops();shopLocationReady=true;await loadShopProducts();
+ }catch(e){setShopLocationStatus('Could not search shops: '+e.message+' · Check the location SQL setup.')}
+}
+async function initializeMemberShopLocation(){
+ if(shopLocationInitPromise)return shopLocationInitPromise;
+ shopLocationInitPromise=(async()=>{
+  try{
+   const {data:oldLoc,error}=await sb.rpc('gov_mart_get_member_location');
+   if(!error&&oldLoc){
+    const loc=typeof oldLoc==='string'?JSON.parse(oldLoc):oldLoc;
+    shopLocationState={pincode:loc.pincode||'',latitude:loc.latitude??null,longitude:loc.longitude??null,storeId:loc.selected_store_id||null,source:'saved'};
+    document.getElementById('shopPincodeInput').value=shopLocationState.pincode;
+   }
+   try{
+    await detectMemberLocation();shopLocationReady=true;
+   }catch(gpsError){
+    console.warn('GPS unavailable:',gpsError.message);
+    if(shopLocationState.pincode){
+     locationSearchCompleted=true;await getShopRowsForLocation();
+     const saved=availableShopRows.find(x=>String(x.id)===String(shopLocationState.storeId));
+     if(!saved)shopLocationState.storeId=availableShopRows.length===1?availableShopRows[0].id:null;
+     if(!shopLocationState.storeId)shopLocationState.source='global';
+     renderAvailableShops();
+     setShopLocationStatus('Saved PIN '+shopLocationState.pincode+' loaded. GPS unavailable; you can change location anytime.');
+     await persistShopLocation();shopLocationReady=true;
+    }else{
+     setShopLocationStatus('Allow location access or enter your 6-digit pincode to find nearby shops.');
+     availableShopRows=[];renderAvailableShops();shopLocationReady=true;
+    }
+   }
+  }catch(e){
+   setShopLocationStatus('Location setup is not ready: '+e.message+'. You can still enter your pincode after the location SQL is installed.');
+   shopLocationReady=true;
+  }
+ })();
+ return shopLocationInitPromise;
+}
+async function loadShopProducts(){
+ const host=document.getElementById('liveProducts'),msg=document.getElementById('shopMessage');
+ if(!host||!sb)return;
+ if(!shopLocationReady)await initializeMemberShopLocation();
+ if(!locationSearchCompleted){host.replaceChildren();const prompt=document.createElement('div');prompt.className='empty';prompt.textContent='Set your location or enter your 6-digit pincode to see nearby shop products.';host.append(prompt);return;}
+ host.innerHTML='<div class="empty">Loading products…</div>';
+ if(availableShopRows.length>1&&!shopLocationState.storeId){
+  host.replaceChildren();const choose=document.createElement('div');choose.className='empty';choose.textContent='Multiple GOV MART shops are available. Select your preferred shop above to view its products.';host.append(choose);
+  const pill=document.querySelector('#shop .sectionhead .pill');if(pill)pill.textContent='SELECT A SHOP';
+  if(msg)msg.textContent='Please select one nearby shop before adding products.';
+  shopLocationReady=true;return;
+ }
+ const {data,error}=await sb.rpc('gov_mart_get_products_for_location',{
+  p_pincode:shopLocationState.pincode||null,
+  p_store_id:shopLocationState.storeId||null,
+  p_latitude:shopLocationState.latitude,
+  p_longitude:shopLocationState.longitude
+ });
+ if(error){
+  host.replaceChildren();const e=document.createElement('div');e.className='empty';e.textContent='Products could not load: '+error.message+' — check the GOV MART location/product RPC SQL.';host.append(e);return;
+ }
+ const payload=typeof data==='string'?JSON.parse(data||'{}'):(data||{});
+ shopProducts=Array.isArray(payload.products)?payload.products:[];
+ shopLocationState.source=payload.source||'global';
+ if(payload.store&&payload.store.id)shopLocationState.storeId=payload.store.id;
+ const pill=document.querySelector('#shop .sectionhead .pill');
+ if(pill)pill.textContent=payload.source==='shop'?'NEARBY SHOP · '+(payload.store?.store_name||'SELECTED'):'GLOBAL PRODUCTS';
+ renderShopProducts();
+ if(msg)msg.textContent=payload.source==='shop'?'Showing products from '+(payload.store?.store_name||'your selected shop')+'.':'No shop selected or available. Showing GOV MART Global Products.';
+ shopLocationReady=true;
+}
 function renderShopProducts(){const host=document.getElementById('liveProducts');if(!host)return;host.replaceChildren();const q=(document.getElementById('shopSearch')?.value||'').trim().toLowerCase();const list=shopProducts.filter(p=>(p.product_name+' '+(p.category||'')+' '+(p.sku||'')).toLowerCase().includes(q));if(!list.length){const e=document.createElement('div');e.className='empty';e.textContent='No products found.';host.append(e);return}for(const p of list){const card=document.createElement('article');card.className='product';if(p.image_url){const im=document.createElement('img');im.src=p.image_url;im.alt=p.product_name;im.loading='lazy';im.style.cssText='width:100%;height:130px;object-fit:contain;border-radius:9px;background:#f7f9fc';card.append(im)}else{const art=document.createElement('div');art.className='product-art';art.textContent='🛒';card.append(art)}const h=document.createElement('h4');h.textContent=p.product_name;const detail=document.createElement('p');detail.textContent=(p.category||'Grocery')+' · '+(p.unit||'pcs')+' · Stock '+Number(p.stock_quantity||0);const price=document.createElement('div');price.className='price';price.textContent=shopMoney(p.selling_price);const mrp=Number(p.mrp??p.selling_price??0),sale=Number(p.selling_price||0),discount=Math.max(0,mrp-sale),discountPct=mrp>0?(discount/mrp)*100:0;const priceInfo=document.createElement('div');priceInfo.style.cssText='font-size:12px;line-height:1.5;margin:4px 0 10px';if(mrp>sale){const mrpLine=document.createElement('span');mrpLine.textContent='M.R.P. '+shopMoney(mrp);mrpLine.style.cssText='color:#65748a;text-decoration:line-through;margin-right:7px';const saleLine=document.createElement('span');saleLine.textContent='Selling price '+shopMoney(sale);saleLine.style.cssText='font-weight:800;color:#142b4a';const discountLine=document.createElement('div');discountLine.textContent='You save '+shopMoney(discount)+' ('+discountPct.toFixed(0)+'% OFF)';discountLine.style.cssText='display:inline-block;margin-top:5px;background:#e5f7ec;color:#176b38;padding:4px 7px;border-radius:7px;font-weight:800';priceInfo.append(mrpLine,saleLine,document.createElement('br'),discountLine)}else{priceInfo.textContent='M.R.P. '+shopMoney(mrp)+' · No discount';priceInfo.style.color='#65748a'}const b=document.createElement('button');b.className='btn';b.textContent=Number(p.stock_quantity)>0?'Add to Cart':'Out of Stock';b.disabled=Number(p.stock_quantity)<=0;b.onclick=()=>addShopCart(p);card.append(h,detail,price,priceInfo,b);host.append(card)}}
 function addShopCart(p){const old=shopCart.get(String(p.id)),qty=(old?.quantity||0)+1;if(qty>Number(p.stock_quantity||0)){document.getElementById('shopMessage').textContent='Stock limit reached for '+p.product_name;return}shopCart.set(String(p.id),{product:p,quantity:qty});renderShopCart()}
 function renderShopCart(){const host=document.getElementById('shopCart');if(!host)return;host.replaceChildren();let total=0,count=0;if(!shopCart.size){const e=document.createElement('div');e.className='empty';e.textContent='Your cart is empty.';host.append(e)}for(const [id,it] of shopCart){const line=document.createElement('div');line.className='rowline';const name=document.createElement('span');name.textContent=it.product.product_name+' × '+it.quantity;const right=document.createElement('div');right.style.cssText='display:flex;gap:7px;align-items:center;flex-wrap:wrap';const minus=document.createElement('button');minus.className='btn secondary';minus.textContent='−';minus.onclick=()=>{if(it.quantity<=1)shopCart.delete(id);else it.quantity--;renderShopCart()};const plus=document.createElement('button');plus.className='btn secondary';plus.textContent='+';plus.onclick=()=>addShopCart(it.product);const amount=document.createElement('b');amount.textContent=shopMoney(it.quantity*Number(it.product.selling_price));right.append(minus,document.createTextNode(' '+it.quantity+' '),plus,amount);line.append(name,right);host.append(line);total+=it.quantity*Number(it.product.selling_price);count+=it.quantity}document.getElementById('shopCartTotal').textContent=shopMoney(total);document.getElementById('shopCartCount').textContent=count+' ITEM'+(count===1?'':'S');document.getElementById('placeShopOrder').disabled=!shopCart.size}
-async function placeShopOrder(){const btn=document.getElementById('placeShopOrder'),msg=document.getElementById('checkoutMessage'),mobile=document.getElementById('shopContactMobile').value.trim(),address=document.getElementById('shopDeliveryAddress').value.trim(),method=document.getElementById('shopPaymentMethod').value;if(!shopCart.size){msg.textContent='Add at least one product.';return}if(!/^[0-9+()\\-\\s]{8,20}$/.test(mobile)){msg.textContent='Enter a valid contact mobile number.';return}if(address.length<8){msg.textContent='Enter your complete delivery address.';return}const items=[...shopCart.values()].map(x=>({product_id:x.product.id,quantity:x.quantity}));btn.disabled=true;msg.textContent='Placing your order securely...';try{const {data,error}=await sb.rpc('gov_mart_place_order',{p_items:items,p_delivery_address:address,p_contact_mobile:mobile,p_payment_method:method});if(error)throw error;const r=Array.isArray(data)?data[0]:data;shopCart.clear();renderShopCart();msg.textContent='Order placed successfully. Order number: '+(r?.order_number||r?.id||'created')+'. Payment method: '+method.toUpperCase()+'.';await loadShopProducts();await loadMyShopOrders();toast('Order placed successfully');}catch(e){msg.textContent='Order failed: '+(e.message||String(e))+' — ensure the GOV MART shop-order SQL setup has been run.'}finally{btn.disabled=!shopCart.size}}
+
+document.getElementById('findPincodeShops').onclick=findShopsByManualPincode;
+document.getElementById('shopPincodeInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findShopsByManualPincode()}});
+document.getElementById('useCurrentLocation').onclick=async()=>{
+ setShopLocationStatus('Detecting your current location…');
+ try{shopLocationInitPromise=null;await detectMemberLocation();shopLocationReady=true;await loadShopProducts()}
+ catch(e){setShopLocationStatus(e.message+' · Enter your pincode manually.')}
+};
+document.getElementById('changeLocationBtn').onclick=()=>{
+ document.getElementById('shopPincodeInput').focus();
+ document.getElementById('shopLocationBox').scrollIntoView({behavior:'smooth',block:'center'});
+};
+
+
+async function placeShopOrder(){
+ const btn=document.getElementById('placeShopOrder'),msg=document.getElementById('checkoutMessage'),
+ mobile=document.getElementById('shopContactMobile').value.trim(),address=document.getElementById('shopDeliveryAddress').value.trim(),
+ method=document.getElementById('shopPaymentMethod').value,fulfillment=document.getElementById('shopFulfillmentType').value;
+ if(!shopCart.size){msg.textContent='Add at least one product.';return}
+ if(!/^[0-9+()\-\s]{8,20}$/.test(mobile)){msg.textContent='Enter a valid contact mobile number.';return}
+ if(fulfillment==='delivery'&&address.length<8){msg.textContent='Enter your complete delivery address.';return}
+ if(!shopLocationState.pincode&&!shopLocationState.latitude){msg.textContent='Choose your location or enter your pincode before placing the order.';return}if(availableShopRows.length>0&&!shopLocationState.storeId){msg.textContent='Select one of the available nearby shops before placing the order.';return}if(fulfillment==='store_pickup'&&!shopLocationState.storeId){msg.textContent='Store pickup is available only when you select a GOV MART shop.';return}
+ const items=[...shopCart.values()].map(x=>({product_id:x.product.id,quantity:x.quantity}));
+ btn.disabled=true;msg.textContent='Placing your order securely…';
+ try{
+  const {data,error}=await sb.rpc('gov_mart_place_shop_order_v2',{
+   p_items:items,p_delivery_address:address,p_contact_mobile:mobile,p_payment_method:method,
+   p_pincode:shopLocationState.pincode||null,p_fulfillment_type:fulfillment,
+   p_store_id:shopLocationState.storeId||null,p_latitude:shopLocationState.latitude,p_longitude:shopLocationState.longitude
+  });
+  if(error)throw error;
+  const r=Array.isArray(data)?data[0]:data;shopCart.clear();renderShopCart();
+  msg.textContent='Order placed successfully. Order number: '+(r?.order_number||r?.id||'created')+'. Payment method: '+method.toUpperCase()+'.';
+  await loadShopProducts();await loadMyShopOrders();toast('Order placed successfully');
+ }catch(e){msg.textContent='Order failed: '+(e.message||String(e))+' — check GOV MART location/order SQL.'}
+ finally{btn.disabled=!shopCart.size}
+}
 async function loadMyShopOrders(){const host=document.getElementById('myShopOrders'),msg=document.getElementById('myShopOrdersMessage');if(!host||!sb||!currentMemberId)return;host.innerHTML='<div class="empty">Loading orders...</div>';const [online,storeSales]=await Promise.all([sb.from('gov_mart_orders').select('id,order_number,total_amount,order_status,payment_method,created_at,delivery_address').eq('member_id',currentMemberId).order('created_at',{ascending:false}).limit(50),sb.from('gov_mart_store_orders').select('id,order_number,total_amount,order_status,payment_method,created_at,store_id,member_name,member_mobile').eq('member_id',currentMemberId).order('created_at',{ascending:false}).limit(50)]);const onlineRows=online.error?[]:(online.data||[]),storeRows=storeSales.error?[]:(storeSales.data||[]);if(online.error&&storeSales.error){host.textContent='Order history unavailable. Online orders: '+online.error.message+'; Store bills: '+storeSales.error.message+' — check the GOV MART order SQL and permissions.';msg.textContent='';return}host.replaceChildren();const all=[...onlineRows.map(o=>({...o,_kind:'Online order'})),...storeRows.map(o=>({...o,_kind:'Store bill'}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));msg.textContent=all.length+' order(s) / bill(s)';if(!all.length){const e=document.createElement('div');e.className='empty';e.textContent='No orders or store bills found yet.';host.append(e);if(online.error||storeSales.error)msg.textContent+=' (One history source could not load; check SQL permissions.)';return}for(const o of all){const card=document.createElement('div');card.className='plan';card.style.cursor='default';const top=document.createElement('div');top.style.cssText='display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap';const title=document.createElement('b');title.textContent=(o.order_number||String(o.id).slice(0,8))+' · '+shopMoney(o.total_amount);const badge=document.createElement('span');badge.className='pill';badge.textContent=String(o.order_status||'pending').toUpperCase();top.append(title,badge);const meta=document.createElement('p');meta.className='mut';meta.textContent=o._kind+' · '+(o.payment_method||'COD').toUpperCase()+' · '+new Date(o.created_at).toLocaleString()+(o.delivery_address?' · Delivery: '+o.delivery_address:'');const details=document.createElement('button');details.className='btn secondary';details.textContent='View Items';details.onclick=async()=>{const table=o._kind==='Online order'?'gov_mart_order_items':'gov_mart_store_order_items';const {data:items,error:ie}=await sb.from(table).select('product_name,quantity,unit_price,line_total').eq('order_id',o.id);if(ie){msg.textContent='Could not load bill items: '+ie.message;return}const lines=(items||[]).map(i=>i.product_name+' × '+i.quantity+' — '+shopMoney(i.line_total)).join('\n');alert((o.order_number||'Order')+'\n'+o._kind+'\n'+(lines||'No items found')+'\nTotal: '+shopMoney(o.total_amount))};card.append(top,meta,details);host.append(card)}}
 document.getElementById('shopSearch').addEventListener('input',renderShopProducts);document.getElementById('placeShopOrder').onclick=placeShopOrder;document.getElementById('refreshShopOrders').onclick=loadMyShopOrders;
 
