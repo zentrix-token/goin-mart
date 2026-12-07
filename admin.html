@@ -262,7 +262,7 @@ async function loadStoreOrders(){
    sb.from('gov_mart_store_orders').select('id,order_number,store_id,member_id,member_name,member_mobile,total_amount,payment_method,payment_reference,order_status,created_by,created_at').order('created_at',{ascending:false}).limit(2000),
    sb.from('gov_mart_stores').select('id,store_code,store_name,is_active,admin_commission_percent').order('store_name'),
    sb.from('gov_mart_store_order_items').select('id,order_id,product_id,product_name,sku,quantity,unit_price,line_total').limit(5000),
-   sb.from('gov_mart_orders').select('id,order_number,member_id,store_id,total_amount,order_status,payment_method,payment_status,delivery_address,contact_mobile,created_at').order('created_at',{ascending:false}).limit(2000),
+   sb.from('gov_mart_orders').select('id,order_number,member_id,store_id,total_amount,order_status,payment_method,payment_status,payment_reference,payment_verified_at,delivery_address,contact_mobile,created_at').order('created_at',{ascending:false}).limit(2000),
    sb.from('gov_mart_order_items').select('id,order_id,product_id,product_name,sku,quantity,unit_price,line_total').limit(5000),
    sb.from('gov_mart_store_inventory').select('id,store_id,product_id,barcode,selling_price,purchase_price,stock_quantity,is_active').limit(5000),
    sb.from('gov_mart_shop_commission_ledger').select('id,store_id,source_type,source_order_id,order_number,business_date,gross_sales,commission_percent,commission_amount,paid_amount,created_at').order('business_date',{ascending:false}).limit(10000),
@@ -391,10 +391,14 @@ function renderOnlineOrders(){
   const memberInfo=window.__govOnlineMemberMap?.get(String(o.member_id))||{};
   const memberDisplay=memberInfo.username?'@'+memberInfo.username+(memberInfo.full_name?' · '+memberInfo.full_name:''):(memberInfo.full_name||'Member name unavailable');
   details.textContent='Member: '+memberDisplay+' · User ID: '+(o.member_id||'—')+' · '+(o.contact_mobile||'No mobile')+' · '+new Date(o.created_at).toLocaleString()+' · '+String(o.payment_method||'—').toUpperCase()+' · Payment: '+String(o.payment_status||'—').toUpperCase()+' · Order: '+label;
+  const paymentRef=document.createElement('p');paymentRef.className='muted';paymentRef.textContent='Customer UTR: '+(o.payment_reference||'Not submitted')+(o.payment_verified_at?' · Verified: '+new Date(o.payment_verified_at).toLocaleString():'');
   const address=document.createElement('p');address.className='muted';address.textContent='Delivery: '+(o.delivery_address||'—');
   const items=cachedOnlineOrderItems.filter(i=>String(i.order_id)===String(o.id));
   const itemLine=document.createElement('p');itemLine.className='muted';itemLine.textContent=items.length?'Items: '+items.map(i=>(i.product_name||'Product')+' × '+i.quantity+' ('+gmMoney(i.line_total)+')').join(' · '):'Order items not returned.';
-  box.append(title,details,address,itemLine);
+  box.append(title,details,paymentRef,address,itemLine);
+  if(String(o.payment_method||'').toLowerCase()==='upi' && String(o.payment_status||'').toLowerCase()!=='paid' && o.payment_reference){
+   const verify=document.createElement('button');verify.className='secondary';verify.textContent='Admin Verify UPI & Mark Paid';verify.onclick=async()=>{if(!confirm('Verify this UTR against the bank/UPI statement before marking Paid?'))return;verify.disabled=true;try{const{error}=await sb.rpc('gov_mart_admin_verify_shop_upi_payment',{p_order_id:o.id,p_admin_note:'Verified by Admin'});if(error)throw error;msg.textContent='UPI payment verified for '+(o.order_number||'order')+'.';await loadStoreOrders();}catch(e){msg.textContent='Admin payment verification failed: '+e.message;verify.disabled=false}};box.append(verify);
+  }
   if(terminal){
    const note=document.createElement('p');note.className='muted';note.textContent=isCancelled(o)?'Cancelled — closed; this order cannot be processed again.':'Delivered — completed; this order cannot be processed again.';
    box.append(note);return box;

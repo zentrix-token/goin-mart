@@ -83,7 +83,7 @@ let cachedOnlineOrders=[];
 async function loadOnlineOrders(){
  const msg=$('onlineOrdersMsg'),activeHost=$('onlineActiveOrders'),deliveredHost=$('onlineDeliveredOrders'),cancelledHost=$('onlineCancelledOrders');
  if(!store?.id)return;msg.textContent='Loading online orders…';activeHost.textContent='Loading…';deliveredHost.textContent='Loading…';cancelledHost.textContent='Loading…';
- const {data,error}=await sb.from('gov_mart_orders').select('id,order_number,member_id,store_id,total_amount,order_status,payment_method,payment_status,delivery_address,contact_mobile,fulfillment_type,created_at').eq('store_id',store.id).order('created_at',{ascending:false}).limit(300);
+ const {data,error}=await sb.from('gov_mart_orders').select('id,order_number,member_id,store_id,total_amount,order_status,payment_method,payment_status,payment_reference,payment_verified_at,delivery_address,contact_mobile,fulfillment_type,created_at').eq('store_id',store.id).order('created_at',{ascending:false}).limit(300);
  if(error){msg.textContent='Online orders could not load: '+error.message+' · Check the Shop Owner online-order SQL policies.';activeHost.textContent='';deliveredHost.textContent='';cancelledHost.textContent='';return}
  cachedOnlineOrders=data||[];
  const ids=cachedOnlineOrders.map(o=>o.id);
@@ -100,8 +100,12 @@ async function loadOnlineOrders(){
   const status=document.createElement('p');status.className='small';status.textContent='Status: '+norm(o).toUpperCase()+' · '+new Date(o.created_at).toLocaleString();
   const customer=document.createElement('p');customer.className='small';customer.textContent='Customer: '+(o.contact_mobile||'Mobile not available')+' · Payment: '+String(o.payment_method||'—').toUpperCase()+' ('+String(o.payment_status||'—').toUpperCase()+') · Fulfilment: '+String(o.fulfillment_type||'delivery').replace('_',' ').toUpperCase();
   const address=document.createElement('p');address.className='small';address.textContent='Delivery / Pickup: '+(o.delivery_address||'—');
+  const paymentRef=document.createElement('p');paymentRef.className='small';paymentRef.textContent='Customer UTR: '+(o.payment_reference||'Not submitted');
   const items=itemRows.filter(i=>String(i.order_id)===String(o.id));const itemText=document.createElement('p');itemText.className='small';itemText.textContent=items.length?'Items: '+items.map(i=>(i.product_name||'Product')+' × '+i.quantity+' — '+money(i.line_total)).join(' | '):'Item details unavailable';
-  box.append(title,status,customer,address,itemText);
+  box.append(title,status,customer,address,paymentRef,itemText);
+  if(String(o.payment_method||'').toLowerCase()==='upi' && String(o.payment_status||'').toLowerCase()!=='paid' && o.payment_reference){
+   const verify=document.createElement('button');verify.className='secondary';verify.textContent='Verify UPI Payment & Mark Paid';verify.onclick=async()=>{if(!confirm('Verify that this UTR matches the shop bank/UPI statement and mark the order Paid?'))return;verify.disabled=true;try{const{error}=await sb.rpc('gov_mart_owner_verify_shop_upi_payment',{p_order_id:o.id,p_admin_note:null});if(error)throw error;msg.textContent='Payment verified and marked PAID for '+(o.order_number||'order')+'.';await loadOnlineOrders();}catch(e){msg.textContent='Payment verification failed: '+e.message;verify.disabled=false}};box.append(verify);
+  } else if(String(o.payment_method||'').toLowerCase()==='upi' && String(o.payment_status||'').toLowerCase()!=='paid') {const wait=document.createElement('p');wait.className='small';wait.textContent='Waiting for customer UTR submission before payment verification.';box.append(wait);}
   if(locked){const note=document.createElement('p');note.className='small';note.textContent='This order is closed and cannot be changed from the Shop Panel.';box.append(note);return box;}
   const controls=document.createElement('div');controls.className='actions';const select=document.createElement('select');select.style.maxWidth='220px';
   const options=[['processing','Processing'],['packed','Packed'],['shipped','Dispatched'],['delivered','Delivered'],['cancelled','Cancelled']];
