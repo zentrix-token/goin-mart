@@ -32,8 +32,8 @@
 <div class="toolbar"><select id="storeOrderFilter"><option value="all">All stores</option></select><input id="storeOrderSearch" placeholder="Search bill number, store, member or mobile"></div>
 <p class="muted" id="storeOrdersMsg" role="status"></p>
 <h3>Store-wise business</h3><div id="storeBusinessList"><p class="muted">Loading store totals...</p></div>
-<h3 style="margin-top:24px">Shop Admin Commission & Settlements</h3>
-<p class="muted">Commission is calculated on successful gross sales (online delivery + physical counter bills). Percentage is stored per shop; each sale keeps its own rate snapshot.</p>
+<h3 style="margin-top:24px">Shop Admin Net Profit & Settlements</h3>
+<p class="muted">Admin amount is the sum of product Net Profit × sold quantity on successful counter sales and delivered/paid online shop orders. Gross sales and Admin Net Profit are shown separately; unpaid amounts carry forward as outstanding.</p>
 <div id="shopCommissionSummary"><p class="muted">Loading shop commission...</p></div>
 <h3 style="margin-top:20px">Shop Settlement Requests</h3><div id="shopSettlementAdmin"><p class="muted">Loading settlement requests...</p></div>
 <h3 style="margin-top:24px">Online vs Store Sales</h3>
@@ -335,28 +335,36 @@ async function loadCompanyWallet(){
 
 function renderShopCommissionAdmin(){
  const host=el('shopCommissionSummary');if(!host)return;host.replaceChildren();
- const ledger=window.__govShopCommissionRows||[],settles=window.__govShopSettlementRows||[];
- const stores=cachedStoreDirectory||[];
- if(!stores.length){host.textContent='No shops found.';return}
+ const ledger=window.__govShopCommissionRows||[],stores=cachedStoreDirectory||[];
+ if(!stores.length){host.textContent='No shops found.';return;}
  for(const st of stores){
   const rows=ledger.filter(x=>String(x.store_id)===String(st.id));
-  const gross=rows.reduce((n,x)=>n+Number(x.gross_sales||0),0),commission=rows.reduce((n,x)=>n+Number(x.commission_amount||0),0),paid=rows.reduce((n,x)=>n+Number(x.paid_amount||0),0),pending=commission-paid;
+  const gross=rows.reduce((n,x)=>n+Number(x.gross_sales||0),0);
+  const net=rows.reduce((n,x)=>n+Number(x.commission_amount||0),0);
+  const paid=rows.reduce((n,x)=>n+Number(x.paid_amount||0),0);
+  const outstanding=Math.max(0,net-paid);
   const box=document.createElement('div');box.className='plan';
   const title=document.createElement('strong');title.textContent=(st.store_name||'Shop')+' · '+(st.store_code||'');
-  const details=document.createElement('p');details.className='muted';details.textContent='Gross successful sales: '+gmMoney(gross)+' · Admin commission: '+gmMoney(commission)+' · Paid: '+gmMoney(paid)+' · Outstanding: '+gmMoney(pending);
-  const controls=document.createElement('div');controls.className='toolbar';
-  const input=document.createElement('input');input.type='number';input.min='0';input.max='100';input.step='0.01';input.value=Number(st.admin_commission_percent||0);input.style.maxWidth='150px';input.setAttribute('aria-label','Admin commission percentage for '+st.store_name);
-  const label=document.createElement('span');label.textContent='Commission %';label.style.alignSelf='center';
-  const save=document.createElement('button');save.className='secondary';save.textContent='Save %';
-  save.onclick=async()=>{const pct=Number(input.value);if(!Number.isFinite(pct)||pct<0||pct>100){el('storeOrdersMsg').textContent='Commission percentage must be 0–100.';return}save.disabled=true;try{const{error}=await sb.rpc('gov_mart_admin_set_shop_commission',{p_store_id:st.id,p_commission_percent:pct});if(error)throw error;st.admin_commission_percent=pct;el('storeOrdersMsg').textContent='Commission rate saved for '+st.store_name+'. It applies to future successful sales only.';await loadStoreOrders()}catch(e){el('storeOrdersMsg').textContent='Could not save commission rate: '+e.message}finally{save.disabled=false}};
-  controls.append(label,input,save);box.append(title,details,controls);host.append(box);
+  const details=document.createElement('p');details.className='muted';details.textContent='Gross Sales: '+gmMoney(gross)+' · Admin Net Profit: '+gmMoney(net)+' · Settled: '+gmMoney(paid)+' · Outstanding: '+gmMoney(outstanding);
+  box.append(title,details);host.append(box);
  }
 }
+
 function renderShopSettlementAdmin(){
  const host=el('shopSettlementAdmin');if(!host)return;host.replaceChildren();
  const rows=window.__govShopSettlementRows||[],stores=new Map((cachedStoreDirectory||[]).map(s=>[String(s.id),s]));
- const pending=rows.filter(x=>x.status==='pending');if(!pending.length){host.textContent='No pending shop settlement requests.';return}
- for(const r of pending){const box=document.createElement('div');box.className='plan';const st=stores.get(String(r.store_id))||{};const title=document.createElement('strong');title.textContent=(st.store_name||'Shop')+' · '+gmMoney(r.amount);const d=document.createElement('p');d.className='muted';d.textContent='UTR: '+(r.utr||'—')+' · Submitted: '+new Date(r.created_at).toLocaleString()+' · Note: '+(r.owner_note||'—')+' · Proof: '+(r.proof_url||'Not attached');const actions=document.createElement('div');actions.className='toolbar';for(const decision of ['approved','rejected']){const b=document.createElement('button');b.className=decision==='rejected'?'danger':'secondary';b.textContent=decision==='approved'?'Verify & Mark Paid':'Reject';b.onclick=async()=>{const note=prompt('Admin note (optional):','');if(note===null)return;if(!confirm((decision==='approved'?'Verify payment received and allocate this settlement?':'Reject this settlement request?')))return;b.disabled=true;try{const{error}=await sb.rpc('gov_mart_admin_review_shop_settlement',{p_settlement_id:r.id,p_decision:decision,p_admin_note:note||null});if(error)throw error;el('storeOrdersMsg').textContent='Settlement '+decision+'.';await loadStoreOrders()}catch(e){el('storeOrdersMsg').textContent='Settlement review failed: '+e.message;b.disabled=false}};actions.append(b)}box.append(title,d,actions);host.append(box)}
+ if(!rows.length){host.textContent='No shop settlement records yet.';return;}
+ for(const r of rows){
+  const box=document.createElement('div');box.className='plan';const st=stores.get(String(r.store_id))||{};
+  const title=document.createElement('strong');title.textContent=(st.store_name||'Shop')+' · '+gmMoney(r.amount)+' · '+String(r.status||'pending').toUpperCase();
+  const d=document.createElement('p');d.className='muted';d.textContent='UTR: '+(r.utr||'—')+' · Submitted: '+new Date(r.created_at).toLocaleString()+' · Reviewed: '+(r.reviewed_at?new Date(r.reviewed_at).toLocaleString():'Not reviewed')+' · Note: '+(r.owner_note||'—')+' · Admin note: '+(r.admin_note||'—')+' · Proof: '+(r.proof_url||'Not attached');
+  box.append(title,d);
+  if(r.status==='pending'){
+   const actions=document.createElement('div');actions.className='toolbar';
+   for(const decision of ['approved','rejected']){const b=document.createElement('button');b.className=decision==='rejected'?'danger':'secondary';b.textContent=decision==='approved'?'Verify & Mark Settlement Complete':'Reject';b.onclick=async()=>{const note=prompt('Admin note (optional):','');if(note===null)return;if(!confirm((decision==='approved'?'Confirm money received and mark this settlement complete?':'Reject this settlement request?')))return;b.disabled=true;try{const{error}=await sb.rpc('gov_mart_admin_review_shop_settlement',{p_settlement_id:r.id,p_decision:decision,p_admin_note:note||null});if(error)throw error;el('storeOrdersMsg').textContent='Shop settlement '+(decision==='approved'?'completed':'rejected')+'.';await loadStoreOrders()}catch(e){el('storeOrdersMsg').textContent='Settlement review failed: '+e.message;b.disabled=false}};actions.append(b)}box.append(actions);
+  }else{const status=document.createElement('p');status.className='muted';status.textContent=r.status==='approved'?'Settlement complete – amount allocated to paid balance.':'Settlement rejected – outstanding amount remains unpaid.';box.append(status)}
+  host.append(box);
+ }
 }
 
 function renderOnlineOrders(){
