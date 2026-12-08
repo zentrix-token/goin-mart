@@ -24,14 +24,16 @@
 <section class="card hidden" id="storeOrdersAdmin">
 <div class="topline"><div><h2 class="section-title">Store Orders & Business</h2><p class="muted">Shop-wise daily sales, Admin Net Profit and settlement balances. Extra reports are available below.</p></div><button class="secondary" id="refreshStoreOrders">Refresh store business</button></div>
 <div class="stats">
-<div class="stat"><div class="label">Today's store sales</div><div class="num" id="storeSalesToday">₹0</div></div>
-<div class="stat"><div class="label">Today's bills</div><div class="num" id="storeBillsToday">0</div></div>
+<div class="stat"><div class="label">Selected date store sales</div><div class="num" id="storeSalesToday">₹0</div></div>
+<div class="stat"><div class="label">Selected date bills</div><div class="num" id="storeBillsToday">0</div></div>
+<div class="stat"><div class="label">Selected date Admin Net Profit</div><div class="num" id="storeNetProfitToday">₹0.00</div></div>
 <div class="stat"><div class="label">Loaded-history store sales</div><div class="num" id="storeSalesAll">₹0</div></div>
 <div class="stat"><div class="label">Loaded-history bills</div><div class="num" id="storeBillsAll">0</div></div>
 </div>
-<div class="toolbar"><select id="storeOrderFilter"><option value="all">All stores</option></select><input id="storeOrderSearch" placeholder="Search bill number, store, member or mobile"></div>
+<div class="toolbar"><label for="storeReportDate" style="margin:0;min-width:115px;align-self:center">Report date</label><input id="storeReportDate" type="date" style="max-width:190px"><select id="storeOrderFilter"><option value="all">All stores</option></select><input id="storeOrderSearch" placeholder="Search bill number, store, member or mobile"></div>
+<p class="muted" id="storeDayMsg" role="status">Daily report date: today.</p>
 <p class="muted" id="storeOrdersMsg" role="status"></p>
-<h3>Shop-wise Today & All-time Summary</h3><div id="storeBusinessList"><p class="muted">Loading store totals...</p></div>
+<h3>Shop-wise Daily Summary</h3><p class="muted">Tap a shop to view that date’s sales, Admin Net Profit, bill count and individual bills.</p><div id="storeBusinessList"><p class="muted">Loading store totals...</p></div>
 <h3 style="margin-top:24px">Shop Admin Net Profit & Settlements</h3>
 <p class="muted">Admin amount is the sum of product Net Profit × sold quantity on successful counter sales and delivered/paid online shop orders. Gross sales and Admin Net Profit are shown separately; unpaid amounts carry forward as outstanding.</p>
 <div id="shopCommissionSummary"><p class="muted">Loading shop commission...</p></div>
@@ -245,8 +247,64 @@ el('productCsvFile').onchange=async ev=>{const file=ev.target.files?.[0];if(!fil
 
 
 let cachedStoreOrders=[], cachedStoreOrderItems=[], cachedStoreDirectory=[], cachedOnlineOrders=[], cachedOnlineOrderItems=[], cachedStoreInventory=[], cachedStoreProducts=[];
+let selectedStoreDay={date:"",counter:[],online:[],ledger:[],counterItems:[],onlineItems:[]};
 const gmMoney = n => '₹' + Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 function localDateKey(v){const d=new Date(v);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function localDayBounds(date){const start=new Date(date+'T00:00:00');const end=new Date(start);end.setDate(end.getDate()+1);return {start:start.toISOString(),end:end.toISOString()};}
+function successfulCounter(o){return ['completed','complete','success','successful','paid'].includes(String(o.order_status||'').toLowerCase());}
+function successfulOnline(o){return String(o.order_status||'').toLowerCase()==='delivered' && (['cod','cash','cash_on_delivery'].includes(String(o.payment_method||'').toLowerCase()) || ['paid','success','successful','completed','captured'].includes(String(o.payment_status||'').toLowerCase())) && !!o.store_id;}
+async function loadSelectedStoreDay(){
+ const date=el('storeReportDate')?.value||localDateKey(new Date()),host=el('storeDayMsg');
+ if(!date)return;host.textContent='Loading daily sales, bills and Admin Net Profit for '+date+'…';
+ try{
+  const {start,end}=localDayBounds(date);
+  const [c,o,l]=await Promise.all([
+   sb.from('gov_mart_store_orders').select('id,order_number,store_id,member_id,member_name,member_mobile,total_amount,payment_method,order_status,created_at').gte('created_at',start).lt('created_at',end).order('created_at',{ascending:false}).limit(2000),
+   sb.from('gov_mart_orders').select('id,order_number,member_id,store_id,total_amount,order_status,payment_method,payment_status,contact_mobile,created_at').gte('created_at',start).lt('created_at',end).order('created_at',{ascending:false}).limit(2000),
+   sb.from('gov_mart_shop_commission_ledger').select('id,store_id,source_type,source_order_id,order_number,business_date,gross_sales,commission_percent,commission_amount,paid_amount,created_at').eq('business_date',date).limit(5000)
+  ]);
+  const err=c.error||o.error||l.error;if(err)throw err;
+  const counter=(c.data||[]).filter(successfulCounter),online=(o.data||[]).filter(successfulOnline),ledger=(l.data||[]).filter(x=>Number(x.commission_percent||0)===0);
+  const cids=counter.map(x=>x.id),oids=online.map(x=>x.id);
+  const [ci,oi]=await Promise.all([
+   cids.length?sb.from('gov_mart_store_order_items').select('id,order_id,product_name,sku,quantity,unit_price,line_total').in('order_id',cids):Promise.resolve({data:[],error:null}),
+   oids.length?sb.from('gov_mart_order_items').select('id,order_id,product_name,sku,quantity,unit_price,line_total').in('order_id',oids):Promise.resolve({data:[],error:null})
+  ]);
+  if(ci.error)throw ci.error;if(oi.error)throw oi.error;
+  selectedStoreDay={date,counter,online,ledger,counterItems:ci.data||[],onlineItems:oi.data||[]};
+  renderSelectedStoreDay();
+  host.textContent='Showing '+date+' · '+counter.length+' counter bills · '+online.length+' delivered/paid online orders.';
+ }catch(e){host.textContent='Could not load daily report: '+(e.message||String(e));}
+}
+function renderSelectedStoreDay(){
+ const d=selectedStoreDay,stores=new Map(cachedStoreDirectory.map(s=>[String(s.id),s]));
+ const gross=[...d.counter,...d.online].reduce((n,o)=>n+Number(o.total_amount||0),0);
+ const net=d.ledger.reduce((n,x)=>n+Number(x.commission_amount||0),0);
+ el('storeSalesToday').textContent=gmMoney(gross);el('storeBillsToday').textContent=String(d.counter.length+d.online.length);el('storeNetProfitToday').textContent=gmMoney(net);
+ const host=el('storeBusinessList');host.replaceChildren();
+ if(!cachedStoreDirectory.length){host.textContent='No shops found.';return;}
+ for(const st of cachedStoreDirectory){
+  const cr=d.counter.filter(o=>String(o.store_id)===String(st.id)),orows=d.online.filter(o=>String(o.store_id)===String(st.id));
+  const led=d.ledger.filter(x=>String(x.store_id)===String(st.id));
+  const shopGross=[...cr,...orows].reduce((n,o)=>n+Number(o.total_amount||0),0),shopNet=led.reduce((n,x)=>n+Number(x.commission_amount||0),0),count=cr.length+orows.length;
+  const box=document.createElement('details');box.className='plan';
+  const summary=document.createElement('summary');summary.style.cursor='pointer';summary.style.fontWeight='700';summary.textContent=(st.store_name||'Shop')+' · '+(st.store_code||'');
+  const metrics=document.createElement('p');metrics.className='muted';metrics.textContent=d.date+' · Sales: '+gmMoney(shopGross)+' · Admin Net Profit: '+gmMoney(shopNet)+' · Bills: '+count+' (Counter '+cr.length+', Online '+orows.length+')';
+  const bills=document.createElement('div');bills.style.marginTop='10px';
+  const all=[...cr.map(o=>({...o,_kind:'COUNTER'})),...orows.map(o=>({...o,_kind:'ONLINE'}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  if(!all.length)bills.textContent='No successful bills/orders for this date.';
+  for(const o of all){
+   const row=document.createElement('div');row.className='user-row';
+   const h=document.createElement('strong');h.textContent=o._kind+' · '+(o.order_number||o.id)+' · '+gmMoney(o.total_amount);
+   const info=document.createElement('p');info.className='muted';info.textContent=(o.member_name||'Member')+' · '+(o.member_mobile||o.contact_mobile||'—')+' · '+new Date(o.created_at).toLocaleTimeString()+' · '+String(o.payment_method||'—').toUpperCase();
+   const items=(o._kind==='COUNTER'?d.counterItems:d.onlineItems).filter(i=>String(i.order_id)===String(o.id));
+   const detail=document.createElement('p');detail.className='muted';detail.textContent=items.length?'Products: '+items.map(i=>(i.product_name||'Product')+' × '+i.quantity+' ('+gmMoney(i.line_total)+')').join(' · '):'Product details unavailable.';
+   row.append(h,info,detail);bills.append(row);
+  }
+  box.append(summary,metrics,bills);host.append(box);
+ }
+}
+
 let cachedServicePincodes=[];
 async function loadServicePincodes(){
  const host=el('servicePincodeList'),msg=el('servicePincodeMsg');if(!host)return;host.textContent='Loading pincode settings…';msg.textContent='';
@@ -280,7 +338,7 @@ async function loadStoreOrders(){
   filter.replaceChildren();const all=document.createElement('option');all.value='all';all.textContent='All stores';filter.append(all);
   for(const st of cachedStoreDirectory){const o=document.createElement('option');o.value=st.id;o.textContent=(st.store_name||'Store')+' · '+(st.store_code||'');filter.append(o)}
   if([...filter.options].some(o=>o.value===prior))filter.value=prior;
-  renderStoreOrders();renderOnlineOrders();renderShopCommissionAdmin();renderShopSettlementAdmin();
+  renderStoreOrders();renderOnlineOrders();renderShopCommissionAdmin();renderShopSettlementAdmin();await loadSelectedStoreDay();
   msg.textContent='Loaded '+cachedStoreOrders.length+' store bills and '+cachedOnlineOrders.length+' online orders. Latest 500 store and online orders loaded. Shop Admin Net Profit uses up to 5,000 latest ledger entries. Open extra reports only when needed.';
  }catch(e){
   ordersHost.textContent='Could not load store orders: '+(e.message||'Unknown error');
@@ -487,25 +545,9 @@ function renderStoreOrders(){
  const successfulCount=counterRows.length+onlineSuccessful.length;
  const combinedGross=counterRows.reduce((s,o)=>s+Number(o.total_amount||0),0)+onlineSuccessful.reduce((s,o)=>s+Number(o.total_amount||0),0);
  const todayCounter=counterRows.filter(o=>localDateKey(o.created_at)===today),todayOnline=onlineSuccessful.filter(o=>localDateKey(o.created_at)===today);
- el('storeSalesToday').textContent=gmMoney(todayCounter.reduce((s,o)=>s+Number(o.total_amount||0),0)+todayOnline.reduce((s,o)=>s+Number(o.total_amount||0),0));
- el('storeBillsToday').textContent=String(todayCounter.length+todayOnline.length);
  el('storeSalesAll').textContent=gmMoney(combinedGross);
  el('storeBillsAll').textContent=String(successfulCount);
- businessHost.replaceChildren();
- const businessRows=cachedStoreDirectory.map(st=>{
-  const rows=counterRows.filter(o=>String(o.store_id)===String(st.id));
-  const online=onlineSuccessful.filter(o=>String(o.store_id)===String(st.id));
-  const todays=[...rows.filter(o=>localDateKey(o.created_at)===today),...online.filter(o=>localDateKey(o.created_at)===today)];
-  const grossRows=[...rows,...online];
-  return {st,rows:grossRows,todays,total:grossRows.reduce((s,o)=>s+Number(o.total_amount||0),0),todayTotal:todays.reduce((s,o)=>s+Number(o.total_amount||0),0),counter:rows,online};
- }).sort((a,b)=>b.total-a.total);
- if(!businessRows.length){businessHost.textContent='No franchise stores found.'}
- for(const x of businessRows){
-  const box=document.createElement('div');box.className='plan';
-  const title=document.createElement('strong');title.textContent=(x.st.store_name||'Store')+' · '+(x.st.store_code||'');
-  const details=document.createElement('p');details.className='muted';details.textContent='Today successful gross: '+gmMoney(x.todayTotal)+' ('+x.todays.length+' bills/orders) · All-time successful gross: '+gmMoney(x.total)+' ('+x.rows.length+' bills/orders; Counter '+x.counter.length+', Online '+x.online.length+') · '+(x.st.is_active?'ACTIVE':'DISABLED');
-  box.append(title,details);businessHost.append(box);
- }
+ if(selectedStoreDay.date)renderSelectedStoreDay();
  const rows=cachedStoreOrders.filter(o=>{
   const st=stores.get(String(o.store_id));const hay=[o.order_number,o.member_name,o.member_mobile,o.payment_method,o.payment_reference,st?.store_name,st?.store_code].join(' ').toLowerCase();
   return (selected==='all'||String(o.store_id)===selected)&&hay.includes(q);
@@ -585,6 +627,7 @@ function renderProductSalesSummary(){
 if(el('memberPurchaseSearch'))el('memberPurchaseSearch').addEventListener('input',renderMemberPurchaseHistory);
 
 if(el('refreshStoreOrders'))el('refreshStoreOrders').onclick=loadStoreOrders;
+if(el('storeReportDate')){el('storeReportDate').value=localDateKey(new Date());el('storeReportDate').addEventListener('change',loadSelectedStoreDay);}
 if(el('storeOrderFilter'))el('storeOrderFilter').onchange=renderStoreOrders;
 if(el('storeOrderSearch'))el('storeOrderSearch').oninput=renderStoreOrders;
 
