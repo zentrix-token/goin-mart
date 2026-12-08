@@ -33,7 +33,7 @@
 <div class="toolbar"><label for="storeReportDate" style="margin:0;min-width:115px;align-self:center">Report date</label><input id="storeReportDate" type="date" style="max-width:190px"><select id="storeOrderFilter"><option value="all">All stores</option></select><input id="storeOrderSearch" placeholder="Search bill number, store, member or mobile"></div>
 <p class="muted" id="storeDayMsg" role="status">Daily report date: today.</p>
 <p class="muted" id="storeOrdersMsg" role="status"></p>
-<h3>Shop-wise Daily Summary</h3><p class="muted">Tap a shop to view that date’s sales, Admin Net Profit, bill count and individual bills.</p><div id="storeBusinessList"><p class="muted">Loading store totals...</p></div>
+<h3>Shop-wise Daily Summary</h3><p class="muted">Choose All Stores or one shop above. The daily totals and shop cards below follow that selection; tap a shop to view its bills.</p><div id="storeBusinessList"><p class="muted">Loading store totals...</p></div>
 <h3 style="margin-top:24px">Shop Admin Net Profit & Settlements</h3>
 <p class="muted">Admin amount is the sum of product Net Profit × sold quantity on successful counter sales and delivered/paid online shop orders. Gross sales and Admin Net Profit are shown separately; unpaid amounts carry forward as outstanding.</p>
 <div id="shopCommissionSummary"><p class="muted">Loading shop commission...</p></div>
@@ -278,12 +278,17 @@ async function loadSelectedStoreDay(){
 }
 function renderSelectedStoreDay(){
  const d=selectedStoreDay,stores=new Map(cachedStoreDirectory.map(s=>[String(s.id),s]));
- const gross=[...d.counter,...d.online].reduce((n,o)=>n+Number(o.total_amount||0),0);
- const net=d.ledger.reduce((n,x)=>n+Number(x.commission_amount||0),0);
- el('storeSalesToday').textContent=gmMoney(gross);el('storeBillsToday').textContent=String(d.counter.length+d.online.length);el('storeNetProfitToday').textContent=gmMoney(net);
+ const selected=el('storeOrderFilter')?.value||'all';
+ const visibleStores=selected==='all'?cachedStoreDirectory:cachedStoreDirectory.filter(st=>String(st.id)===selected);
+ const visibleCounter=d.counter.filter(o=>selected==='all'||String(o.store_id)===selected);
+ const visibleOnline=d.online.filter(o=>selected==='all'||String(o.store_id)===selected);
+ const visibleLedger=d.ledger.filter(x=>selected==='all'||String(x.store_id)===selected);
+ const gross=[...visibleCounter,...visibleOnline].reduce((n,o)=>n+Number(o.total_amount||0),0);
+ const net=visibleLedger.reduce((n,x)=>n+Number(x.commission_amount||0),0);
+ el('storeSalesToday').textContent=gmMoney(gross);el('storeBillsToday').textContent=String(visibleCounter.length+visibleOnline.length);el('storeNetProfitToday').textContent=gmMoney(net);
  const host=el('storeBusinessList');host.replaceChildren();
- if(!cachedStoreDirectory.length){host.textContent='No shops found.';return;}
- for(const st of cachedStoreDirectory){
+ if(!visibleStores.length){host.textContent='No shops found for this selection.';return;}
+ for(const st of visibleStores){
   const cr=d.counter.filter(o=>String(o.store_id)===String(st.id)),orows=d.online.filter(o=>String(o.store_id)===String(st.id));
   const led=d.ledger.filter(x=>String(x.store_id)===String(st.id));
   const shopGross=[...cr,...orows].reduce((n,o)=>n+Number(o.total_amount||0),0),shopNet=led.reduce((n,x)=>n+Number(x.commission_amount||0),0),count=cr.length+orows.length;
@@ -628,7 +633,7 @@ if(el('memberPurchaseSearch'))el('memberPurchaseSearch').addEventListener('input
 
 if(el('refreshStoreOrders'))el('refreshStoreOrders').onclick=loadStoreOrders;
 if(el('storeReportDate')){el('storeReportDate').value=localDateKey(new Date());el('storeReportDate').addEventListener('change',loadSelectedStoreDay);}
-if(el('storeOrderFilter'))el('storeOrderFilter').onchange=renderStoreOrders;
+if(el('storeOrderFilter'))el('storeOrderFilter').onchange=()=>{renderStoreOrders();if(selectedStoreDay.date)renderSelectedStoreDay();};
 if(el('storeOrderSearch'))el('storeOrderSearch').oninput=renderStoreOrders;
 
 function loadSectionData(id){if(id==='dashboard')loadDashboard();if(id==='users')loadUsers();if(id==='plansSection')loadPlans();if(id==='depositAdmin')loadDeposits();if(id==='activationAdmin')loadActivationPlans();if(id==='recordsAdmin')loadRecords();if(id==='withdrawalAdmin')loadWithdrawals();if(id==='paymentSettings')loadPaymentSettings();if(id==='storesAdmin'){loadStores();loadServicePincodes();}if(id==='productsAdmin')loadAdminProducts();if(id==='storeOrdersAdmin')loadStoreOrders()}
