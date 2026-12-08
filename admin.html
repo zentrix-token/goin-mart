@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GOV MART Admin</title>
-<style>*{box-sizing:border-box}body{margin:0;padding:14px;font-family:Arial,sans-serif;background:#f3f6f4;color:#173b2b}header{background:linear-gradient(135deg,#116b3a,#169453);color:white;text-align:left;padding:22px;border-radius:18px;margin:0 auto 14px;max-width:1100px;box-shadow:0 8px 24px #14532d20}header h1{margin:0 0 5px;font-size:clamp(25px,5vw,34px)}.card{max-width:1100px;margin:0 auto 16px;background:white;padding:18px;border:1px solid #e2e9e4;border-radius:16px;box-shadow:0 4px 18px #163a2510}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.nav{max-width:1100px;margin:0 auto 14px;display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px}.nav button{white-space:nowrap;margin:0;background:#e2eee6;color:#1b5635}.nav button.active{background:#13783f;color:white}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.stat{padding:16px;border-radius:14px;background:#f3f8f4;border:1px solid #e0ebe3}.stat .num{font-size:clamp(22px,5vw,30px);font-weight:800;margin-top:8px}.stat .label{font-size:13px;color:#607267}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.toolbar input{flex:1;min-width:180px}.user-row{padding:13px 0;border-bottom:1px solid #e7eee9;overflow-wrap:anywhere}.user-row:last-child{border-bottom:0}.section-title{margin-top:0}@media(min-width:760px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}}label{display:block;font-weight:bold;margin:12px 0 6px}input,select{width:100%;padding:12px;border:1px solid #d7e1da;border-radius:8px;font-size:16px}button{padding:12px 14px;border:0;border-radius:8px;background:#13783f;color:white;font-weight:bold;margin:5px 5px 5px 0}.secondary{background:#e8f2eb;color:#173b2b}.danger{background:#a92b2b}.muted{color:#5c6c62;line-height:1.5}.hidden{display:none!important}.plan{border:1px solid #d7e1da;border-radius:10px;padding:14px;margin-top:10px}.pill{font-size:12px;font-weight:bold;padding:5px 8px;border-radius:18px;background:#e8f2eb;color:#13783f}.off{background:#fce8e8;color:#a92b2b}#msg{overflow-wrap:anywhere}@media(min-width:560px){.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}}</style></head>
+<style>*{box-sizing:border-box}body{margin:0;padding:14px;font-family:Arial,sans-serif;background:#f3f6f4;color:#173b2b}header{background:linear-gradient(135deg,#116b3a,#169453);color:white;text-align:left;padding:22px;border-radius:18px;margin:0 auto 14px;max-width:1100px;box-shadow:0 8px 24px #14532d20}header h1{margin:0 0 5px;font-size:clamp(25px,5vw,34px)}.card{max-width:1100px;margin:0 auto 16px;background:white;padding:18px;border:1px solid #e2e9e4;border-radius:16px;box-shadow:0 4px 18px #163a2510}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.nav{max-width:1100px;margin:0 auto 14px;display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px}.nav button{white-space:nowrap;margin:0;background:#e2eee6;color:#1b5635}.nav button.active{background:#13783f;color:white}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.stat{padding:16px;border-radius:14px;background:#f3f8f4;border:1px solid #e0ebe3}.stat .num{font-size:clamp(22px,5vw,30px);font-weight:800;margin-top:8px}.stat .label{font-size:13px;color:#607267}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.toolbar input{flex:1;min-width:180px}.user-row{padding:13px 0;border-bottom:1px solid #e7eee9;overflow-wrap:anywhere}.user-row:last-child{border-bottom:0}.section-title{margin-top:0}@media(min-width:760px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}}label{display:block;font-weight:bold;margin:12px 0 6px}input,select{width:100%;padding:12px;border:1px solid #d7e1da;border-radius:8px;font-size:16px}button{padding:12px 14px;border:0;border-radius:8px;background:#13783f;color:white;font-weight:bold;margin:5px 5px 5px 0}.secondary{background:#e8f2eb;color:#173b2b}.danger{background:#a92b2b}.muted{color:#5c6c62;line-height:1.5}.hidden{display:none!important}details{border:1px solid #e2e9e4;border-radius:10px;padding:12px;background:#fbfdfb}details summary{cursor:pointer;color:#173b2b;padding:4px 0}details[open]{background:#fff}.plan{border:1px solid #d7e1da;border-radius:10px;padding:14px;margin-top:10px}.pill{font-size:12px;font-weight:bold;padding:5px 8px;border-radius:18px;background:#e8f2eb;color:#13783f}.off{background:#fce8e8;color:#a92b2b}#msg{overflow-wrap:anywhere}@media(min-width:560px){.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}}</style></head>
 <body><header><div class="topline"><div><h1>GOV MART</h1><div>Administrator dashboard</div></div><button id="logoutTop" class="danger">Sign Out</button></div></header>
 <section class="card" id="checking"><h2>Checking admin access...</h2><p class="muted">Please wait.</p></section>
 <section class="card hidden" id="denied"><h2>Admin access required</h2><p id="deniedText" class="muted">Sign in with the authorized administrator account.</p><button onclick="location.href='login.html'">Go to Login</button><button class="secondary" onclick="location.href='index.html'">Home</button></section>
@@ -22,37 +22,41 @@
 <p><button id="saveServicePincode">Save Pincode Setting</button><button class="secondary" id="refreshServicePincodes">Refresh Pincodes</button></p>
 <p id="servicePincodeMsg" class="muted" role="status"></p><div id="servicePincodeList"><p class="muted">Loading pincode settings...</p></div></section>
 <section class="card hidden" id="storeOrdersAdmin">
-<div class="topline"><div><h2 class="section-title">Store Orders & Business</h2><p class="muted">View every shop's products and stock, shop-wise sales, online vs counter orders, member purchase history and product-wise sales.</p></div><button class="secondary" id="refreshStoreOrders">Refresh store business</button></div>
+<div class="topline"><div><h2 class="section-title">Store Orders & Business</h2><p class="muted">Shop-wise daily sales, Admin Net Profit and settlement balances. Extra reports are available below.</p></div><button class="secondary" id="refreshStoreOrders">Refresh store business</button></div>
 <div class="stats">
 <div class="stat"><div class="label">Today's store sales</div><div class="num" id="storeSalesToday">₹0</div></div>
 <div class="stat"><div class="label">Today's bills</div><div class="num" id="storeBillsToday">0</div></div>
-<div class="stat"><div class="label">All-time store sales</div><div class="num" id="storeSalesAll">₹0</div></div>
-<div class="stat"><div class="label">All-time bills</div><div class="num" id="storeBillsAll">0</div></div>
+<div class="stat"><div class="label">Loaded-history store sales</div><div class="num" id="storeSalesAll">₹0</div></div>
+<div class="stat"><div class="label">Loaded-history bills</div><div class="num" id="storeBillsAll">0</div></div>
 </div>
 <div class="toolbar"><select id="storeOrderFilter"><option value="all">All stores</option></select><input id="storeOrderSearch" placeholder="Search bill number, store, member or mobile"></div>
 <p class="muted" id="storeOrdersMsg" role="status"></p>
-<h3>Store-wise business</h3><div id="storeBusinessList"><p class="muted">Loading store totals...</p></div>
+<h3>Shop-wise Today & All-time Summary</h3><div id="storeBusinessList"><p class="muted">Loading store totals...</p></div>
 <h3 style="margin-top:24px">Shop Admin Net Profit & Settlements</h3>
 <p class="muted">Admin amount is the sum of product Net Profit × sold quantity on successful counter sales and delivered/paid online shop orders. Gross sales and Admin Net Profit are shown separately; unpaid amounts carry forward as outstanding.</p>
 <div id="shopCommissionSummary"><p class="muted">Loading shop commission...</p></div>
 <h3 style="margin-top:20px">Shop Settlement Requests</h3><div id="shopSettlementAdmin"><p class="muted">Loading settlement requests...</p></div>
-<h3 style="margin-top:24px">Online vs Store Sales</h3>
+<details style="margin-top:18px"><summary><strong>Online vs Store Sales</strong></summary>
 <div class="stats">
  <div class="stat"><div class="label">Online Order Sales</div><div class="num" id="onlineSalesAll">₹0</div></div>
  <div class="stat"><div class="label">Online Orders</div><div class="num" id="onlineOrdersAll">0</div></div>
  <div class="stat"><div class="label">Store Counter Sales</div><div class="num" id="counterSalesAll">₹0</div></div>
  <div class="stat"><div class="label">Store Bills</div><div class="num" id="counterOrdersAll">0</div></div>
-</div>
-<h3 style="margin-top:24px">Shop Products & Current Stock</h3>
+</div></details>
+<details style="margin-top:18px"><summary><strong>Shop Products & Current Stock</strong></summary>
 <p class="muted">Each shop's own catalogue, selling price, purchase price and available stock.</p>
 <div id="storeInventoryAdmin"><p class="muted">Loading shop inventory...</p></div>
-<h3 style="margin-top:24px">Member Purchase History (Online + Store)</h3>
+</details>
+<details style="margin-top:18px"><summary><strong>Member Purchase History (Online + Store)</strong></summary>
 <input id="memberPurchaseSearch" placeholder="Search member name, mobile, username or order number">
 <div id="memberPurchaseHistory"><p class="muted">Loading member purchases...</p></div>
-<h3 style="margin-top:24px">Product-wise Sales</h3>
+</details>
+<details style="margin-top:18px"><summary><strong>Product-wise Sales</strong></summary>
 <div id="productSalesSummary"><p class="muted">Loading product sales...</p></div>
-<h3 style="margin-top:24px">Recent store bills</h3><div id="storeOrdersList"><p class="muted">Loading store orders...</p></div>
-<h3 style="margin-top:28px">Company Wallet — Product Commission + Binary Matching Overflow</h3>
+</details>
+<details style="margin-top:18px"><summary><strong>Recent store bills</strong></summary><div id="storeOrdersList"><p class="muted">Loading store orders...</p></div>
+</details>
+<details style="margin-top:18px"><summary><strong>Company Wallet — Product Commission + Binary Matching Overflow</strong></summary>
 <div class="stats">
 <div class="stat"><div class="label">Company Wallet Balance</div><div class="num" id="companyWalletBalance">₹0.00</div></div>
 <div class="stat"><div class="label">Today's Overflow</div><div class="num" id="companyWalletToday">₹0.00</div></div>
@@ -60,7 +64,8 @@
 </div>
 <p class="muted" id="companyWalletMsg" role="status">Loading company wallet (product commission + binary matching overflow)...</p>
 <div id="companyWalletRows"><p class="muted">Loading overflow records...</p></div>
-<h3 style="margin-top:28px">Online Orders from user.html</h3><p class="muted">Member website orders, separate from store counter bills. Terminal orders (Delivered / Cancelled) move to their own lists and cannot be processed again.</p><div class="stats"><div class="stat"><div class="label">Today online sales (excluding cancelled)</div><div class="num" id="onlineSalesToday">₹0</div></div><div class="stat"><div class="label">Today online orders</div><div class="num" id="onlineOrdersToday">0</div></div><div class="stat"><div class="label">All-time online sales (excluding cancelled)</div><div class="num" id="onlineSalesAll">₹0</div></div><div class="stat"><div class="label">All-time online orders</div><div class="num" id="onlineOrdersAll">0</div></div></div><div id="onlineOrdersMsg" class="muted" role="status"></div><h3>Processing / Dispatch Orders</h3><div id="onlineOrdersList"><p class="muted">Loading active online orders...</p></div><h3 style="margin-top:24px">Delivered Orders</h3><div id="onlineDeliveredList"><p class="muted">Loading delivered orders...</p></div><h3 style="margin-top:24px">Cancelled Orders</h3><div id="onlineCancelledList"><p class="muted">Loading cancelled orders...</p></div>
+</details>
+<details style="margin-top:18px"><summary><strong>Online Orders from user.html</strong></summary><p class="muted">Member website orders, separate from store counter bills. Terminal orders (Delivered / Cancelled) move to their own lists and cannot be processed again.</p><div class="stats"><div class="stat"><div class="label">Today online sales (excluding cancelled)</div><div class="num" id="onlineSalesToday">₹0</div></div><div class="stat"><div class="label">Today online orders</div><div class="num" id="onlineOrdersToday">0</div></div><div class="stat"><div class="label">All-time online sales (excluding cancelled)</div><div class="num" id="onlineSalesAll">₹0</div></div><div class="stat"><div class="label">All-time online orders</div><div class="num" id="onlineOrdersAll">0</div></div></div><div id="onlineOrdersMsg" class="muted" role="status"></div><h3>Processing / Dispatch Orders</h3><div id="onlineOrdersList"><p class="muted">Loading active online orders...</p></div><h3 style="margin-top:24px">Delivered Orders</h3><div id="onlineDeliveredList"><p class="muted">Loading delivered orders...</p></div><h3 style="margin-top:24px">Cancelled Orders</h3><div id="onlineCancelledList"><p class="muted">Loading cancelled orders...</p></div></details>
 </section>
 <section class="card hidden" id="productsAdmin">
 <h2>Product Management & Excel Upload</h2>
@@ -258,41 +263,25 @@ async function loadStoreOrders(){
  const msg=el('storeOrdersMsg'), ordersHost=el('storeOrdersList'), businessHost=el('storeBusinessList');
  msg.textContent='Loading store orders and totals...';ordersHost.textContent='Loading...';businessHost.textContent='Loading...';
  try{
-  const [ordersRes,storesRes,itemsRes,onlineRes,onlineItemsRes,inventoryRes,commissionRes,settlementRes]=await Promise.all([
-   sb.from('gov_mart_store_orders').select('id,order_number,store_id,member_id,member_name,member_mobile,total_amount,payment_method,payment_reference,order_status,created_by,created_at').order('created_at',{ascending:false}).limit(2000),
+  const [ordersRes,storesRes,itemsRes,onlineRes,commissionRes,settlementRes]=await Promise.all([
+   sb.from('gov_mart_store_orders').select('id,order_number,store_id,member_id,member_name,member_mobile,total_amount,payment_method,payment_reference,order_status,created_by,created_at').order('created_at',{ascending:false}).limit(500),
    sb.from('gov_mart_stores').select('id,store_code,store_name,is_active,admin_commission_percent').order('store_name'),
-   sb.from('gov_mart_store_order_items').select('id,order_id,product_id,product_name,sku,quantity,unit_price,line_total').limit(5000),
-   sb.from('gov_mart_orders').select('id,order_number,member_id,store_id,total_amount,order_status,payment_method,payment_status,payment_reference,payment_verified_at,delivery_address,contact_mobile,created_at').order('created_at',{ascending:false}).limit(2000),
-   sb.from('gov_mart_order_items').select('id,order_id,product_id,product_name,sku,quantity,unit_price,line_total').limit(5000),
-   sb.from('gov_mart_store_inventory').select('id,store_id,product_id,barcode,selling_price,purchase_price,stock_quantity,is_active').limit(5000),
-   sb.from('gov_mart_shop_commission_ledger').select('id,store_id,source_type,source_order_id,order_number,business_date,gross_sales,commission_percent,commission_amount,paid_amount,created_at').order('business_date',{ascending:false}).limit(10000),
-   sb.from('gov_mart_shop_commission_settlements').select('id,store_id,amount,utr,proof_url,status,owner_note,created_at,reviewed_at,admin_note').order('created_at',{ascending:false}).limit(2000)
+   sb.from('gov_mart_store_order_items').select('id,order_id,product_id,product_name,sku,quantity,unit_price,line_total,net_profit').limit(1500),
+   sb.from('gov_mart_orders').select('id,order_number,member_id,store_id,total_amount,order_status,payment_method,payment_status,payment_reference,payment_verified_at,delivery_address,contact_mobile,created_at').order('created_at',{ascending:false}).limit(500),
+   sb.from('gov_mart_shop_commission_ledger').select('id,store_id,source_type,source_order_id,order_number,business_date,gross_sales,commission_percent,commission_amount,paid_amount,created_at').order('business_date',{ascending:false}).limit(5000),
+   sb.from('gov_mart_shop_commission_settlements').select('id,store_id,amount,utr,proof_url,status,owner_note,created_at,reviewed_at,admin_note').order('created_at',{ascending:false}).limit(500)
   ]);
-  const err=[ordersRes.error,storesRes.error,itemsRes.error,onlineRes.error,onlineItemsRes.error,inventoryRes.error,commissionRes.error,settlementRes.error].find(Boolean);
+  const err=[ordersRes.error,storesRes.error,itemsRes.error,onlineRes.error,commissionRes.error,settlementRes.error].find(Boolean);
   if(err)throw err;
   cachedStoreOrders=ordersRes.data||[];cachedStoreDirectory=storesRes.data||[];cachedStoreOrderItems=itemsRes.data||[];
-  cachedOnlineOrders=onlineRes.data||[];cachedOnlineOrderItems=onlineItemsRes.data||[];cachedStoreInventory=inventoryRes.data||[];window.__govShopCommissionRows=commissionRes.data||[];window.__govShopSettlementRows=settlementRes.data||[];
-  const invProductIds=[...new Set(cachedStoreInventory.map(x=>x.product_id).filter(Boolean).map(String))];
-  cachedStoreProducts=[];
-  for(let i=0;i<invProductIds.length;i+=200){
-   const batch=invProductIds.slice(i,i+200);
-   const {data:prodRows,error:prodErr}=await sb.from('gov_mart_products').select('id,product_name,sku,category,unit,image_url,net_profit,mrp').in('id',batch);
-   if(prodErr)throw prodErr;cachedStoreProducts.push(...(prodRows||[]));
-  }
-  const memberIds=[...new Set(cachedOnlineOrders.map(o=>o.member_id).filter(Boolean).map(String))];
+  cachedOnlineOrders=onlineRes.data||[];cachedOnlineOrderItems=[];cachedStoreInventory=[];cachedStoreProducts=[];window.__govShopCommissionRows=commissionRes.data||[];window.__govShopSettlementRows=settlementRes.data||[];
   window.__govOnlineMemberMap=new Map();
-  for(let i=0;i<memberIds.length;i+=200){
-   const batch=memberIds.slice(i,i+200);
-   const {data:members,error:memberError}=await sb.from('gov_mart_members').select('id,username,full_name').in('id',batch);
-   if(memberError){console.warn('Could not resolve online order member usernames:',memberError.message);break}
-   for(const m of (members||[]))window.__govOnlineMemberMap.set(String(m.id),{username:m.username||'',full_name:m.full_name||''});
-  }
   const filter=el('storeOrderFilter'), prior=filter.value;
   filter.replaceChildren();const all=document.createElement('option');all.value='all';all.textContent='All stores';filter.append(all);
   for(const st of cachedStoreDirectory){const o=document.createElement('option');o.value=st.id;o.textContent=(st.store_name||'Store')+' · '+(st.store_code||'');filter.append(o)}
   if([...filter.options].some(o=>o.value===prior))filter.value=prior;
-  renderStoreOrders();renderOnlineOrders();renderStoreInventoryAdmin();renderMemberPurchaseHistory();renderProductSalesSummary();renderShopCommissionAdmin();renderShopSettlementAdmin();loadCompanyWallet();
-  msg.textContent='Loaded '+cachedStoreOrders.length+' store bills and '+cachedOnlineOrders.length+' online orders. Showing up to 2,000 latest records; refresh to reload.';
+  renderStoreOrders();renderOnlineOrders();renderShopCommissionAdmin();renderShopSettlementAdmin();
+  msg.textContent='Loaded '+cachedStoreOrders.length+' store bills and '+cachedOnlineOrders.length+' online orders. Latest 500 store and online orders loaded. Shop Admin Net Profit uses up to 5,000 latest ledger entries. Open extra reports only when needed.';
  }catch(e){
   ordersHost.textContent='Could not load store orders: '+(e.message||'Unknown error');
   businessHost.textContent='Could not load store totals.';
@@ -300,6 +289,41 @@ async function loadStoreOrders(){
   ['storeSalesToday','storeBillsToday','storeSalesAll','storeBillsAll'].forEach(id=>el(id).textContent='—');
  }
 }
+
+
+let storeExtraReportsPromise=null;
+async function loadStoreExtraReports(){
+ if(storeExtraReportsPromise)return storeExtraReportsPromise;
+ storeExtraReportsPromise=(async()=>{
+  const status=el('storeOrdersMsg');
+  status.textContent='Loading extra shop reports…';
+  const [onlineItemsRes,inventoryRes]=await Promise.all([
+   sb.from('gov_mart_order_items').select('id,order_id,product_id,product_name,sku,quantity,unit_price,line_total').limit(1500),
+   sb.from('gov_mart_store_inventory').select('id,store_id,product_id,barcode,selling_price,purchase_price,net_profit,stock_quantity,is_active').limit(1500)
+  ]);
+  if(onlineItemsRes.error)throw onlineItemsRes.error;
+  if(inventoryRes.error)throw inventoryRes.error;
+  cachedOnlineOrderItems=onlineItemsRes.data||[];
+  cachedStoreInventory=inventoryRes.data||[];
+  const ids=[...new Set(cachedStoreInventory.map(x=>x.product_id).filter(Boolean).map(String))];
+  cachedStoreProducts=[];
+  for(let i=0;i<ids.length;i+=200){
+   const {data,error}=await sb.from('gov_mart_products').select('id,product_name,sku,category,unit,image_url,mrp').in('id',ids.slice(i,i+200));
+   if(error)throw error;cachedStoreProducts.push(...(data||[]));
+  }
+  const memberIds=[...new Set(cachedOnlineOrders.map(o=>o.member_id).filter(Boolean).map(String))];
+  window.__govOnlineMemberMap=new Map();
+  for(let i=0;i<memberIds.length;i+=200){
+   const {data,error}=await sb.from('gov_mart_members').select('id,username,full_name').in('id',memberIds.slice(i,i+200));
+   if(error){console.warn('Member names unavailable:',error.message);break;}
+   for(const m of data||[])window.__govOnlineMemberMap.set(String(m.id),{username:m.username||'',full_name:m.full_name||''});
+  }
+  renderOnlineOrders();renderStoreInventoryAdmin();renderMemberPurchaseHistory();renderProductSalesSummary();
+  status.textContent='Extra reports loaded.';
+ })().catch(e=>{storeExtraReportsPromise=null;el('storeOrdersMsg').textContent='Extra reports could not load: '+(e.message||String(e));throw e;});
+ return storeExtraReportsPromise;
+}
+document.querySelectorAll('#storeOrdersAdmin details').forEach(d=>d.addEventListener('toggle',()=>{if(!d.open)return;if((d.querySelector('summary')?.textContent||'').includes('Company Wallet'))loadCompanyWallet();else loadStoreExtraReports().catch(()=>{});}));
 
 
 async function loadCompanyWallet(){
@@ -337,19 +361,27 @@ function renderShopCommissionAdmin(){
  const host=el('shopCommissionSummary');if(!host)return;host.replaceChildren();
  const ledger=window.__govShopCommissionRows||[],stores=cachedStoreDirectory||[];
  if(!stores.length){host.textContent='No shops found.';return;}
+ const today=localDateKey(new Date());
  for(const st of stores){
   const rows=ledger.filter(x=>String(x.store_id)===String(st.id));
+  // Legacy percentage-based rows are deliberately excluded from Admin Net Profit.
+  // New net-profit ledger entries are written with commission_percent = 0.
+  const netRows=rows.filter(x=>Number(x.commission_percent||0)===0);
   const gross=rows.reduce((n,x)=>n+Number(x.gross_sales||0),0);
-  const net=rows.reduce((n,x)=>n+Number(x.commission_amount||0),0);
-  const paid=rows.reduce((n,x)=>n+Number(x.paid_amount||0),0);
+  const todayGross=rows.filter(x=>String(x.business_date||'').slice(0,10)===today).reduce((n,x)=>n+Number(x.gross_sales||0),0);
+  const net=netRows.reduce((n,x)=>n+Number(x.commission_amount||0),0);
+  const todayNet=netRows.filter(x=>String(x.business_date||'').slice(0,10)===today).reduce((n,x)=>n+Number(x.commission_amount||0),0);
+  const paid=netRows.reduce((n,x)=>n+Number(x.paid_amount||0),0);
   const outstanding=Math.max(0,net-paid);
+  const legacy=rows.filter(x=>Number(x.commission_percent||0)!==0).reduce((n,x)=>n+Number(x.commission_amount||0),0);
   const box=document.createElement('div');box.className='plan';
   const title=document.createElement('strong');title.textContent=(st.store_name||'Shop')+' · '+(st.store_code||'');
-  const details=document.createElement('p');details.className='muted';details.textContent='Gross Sales: '+gmMoney(gross)+' · Admin Net Profit: '+gmMoney(net)+' · Settled: '+gmMoney(paid)+' · Outstanding: '+gmMoney(outstanding);
-  box.append(title,details);host.append(box);
+  const details=document.createElement('p');details.className='muted';
+  details.textContent='Today Sales: '+gmMoney(todayGross)+' · Today Admin Net Profit: '+gmMoney(todayNet)+'\nAll-time Sales: '+gmMoney(gross)+' · All-time Admin Net Profit: '+gmMoney(net)+'\nSettled: '+gmMoney(paid)+' · Outstanding: '+gmMoney(outstanding)+' · '+(outstanding<=0?'SETTLEMENT COMPLETE':'SETTLEMENT PENDING');
+  const note=document.createElement('p');note.className='muted';note.textContent='Legacy percentage-based records excluded from Net Profit: '+gmMoney(legacy)+'. New net-profit entries are calculated from product net profit × quantity.';
+  box.append(title,details,note);host.append(box);
  }
 }
-
 function renderShopSettlementAdmin(){
  const host=el('shopSettlementAdmin');if(!host)return;host.replaceChildren();
  const rows=window.__govShopSettlementRows||[],stores=new Map((cachedStoreDirectory||[]).map(s=>[String(s.id),s]));
@@ -402,7 +434,7 @@ function renderOnlineOrders(){
   const paymentRef=document.createElement('p');paymentRef.className='muted';paymentRef.textContent='Customer UTR: '+(o.payment_reference||'Not submitted')+(o.payment_verified_at?' · Verified: '+new Date(o.payment_verified_at).toLocaleString():'');
   const address=document.createElement('p');address.className='muted';address.textContent='Delivery: '+(o.delivery_address||'—');
   const items=cachedOnlineOrderItems.filter(i=>String(i.order_id)===String(o.id));
-  const itemLine=document.createElement('p');itemLine.className='muted';itemLine.textContent=items.length?'Items: '+items.map(i=>(i.product_name||'Product')+' × '+i.quantity+' ('+gmMoney(i.line_total)+')').join(' · '):'Order items not returned.';
+  const itemLine=document.createElement('p');itemLine.className='muted';itemLine.textContent=items.length?'Items: '+items.map(i=>(i.product_name||'Product')+' × '+i.quantity+' ('+gmMoney(i.line_total)+', Admin net '+gmMoney(Number(i.net_profit||0)*Number(i.quantity||0))+')').join(' · '):'Order items not returned.';
   box.append(title,details,paymentRef,address,itemLine);
   if(String(o.payment_method||'').toLowerCase()==='upi' && String(o.payment_status||'').toLowerCase()!=='paid' && o.payment_reference){
    const verify=document.createElement('button');verify.className='secondary';verify.textContent='Admin Verify UPI & Mark Paid';verify.onclick=async()=>{if(!confirm('Verify this UTR against the bank/UPI statement before marking Paid?'))return;verify.disabled=true;try{const{error}=await sb.rpc('gov_mart_admin_verify_shop_upi_payment',{p_order_id:o.id,p_admin_note:'Verified by Admin'});if(error)throw error;msg.textContent='UPI payment verified for '+(o.order_number||'order')+'.';await loadStoreOrders();}catch(e){msg.textContent='Admin payment verification failed: '+e.message;verify.disabled=false}};box.append(verify);
@@ -500,7 +532,7 @@ function renderStoreInventoryAdmin(){
   const box=document.createElement('div');box.className='plan';
   const title=document.createElement('strong');title.textContent=(st.store_name||'Shop')+' · '+(p.product_name||'Product unavailable');
   const details=document.createElement('p');details.className='muted';
-  details.textContent='Barcode: '+(inv.barcode||p.sku||'—')+' · Category: '+(p.category||'—')+' · Unit: '+(p.unit||'—')+' · Purchase: '+gmMoney(inv.purchase_price)+' · Selling: '+gmMoney(inv.selling_price)+' · Net Profit: '+gmMoney(p.net_profit)+' · Stock: '+Number(inv.stock_quantity||0)+' · '+(inv.is_active?'ACTIVE':'INACTIVE');
+  details.textContent='Barcode: '+(inv.barcode||p.sku||'—')+' · Category: '+(p.category||'—')+' · Unit: '+(p.unit||'—')+' · Purchase: '+gmMoney(inv.purchase_price)+' · Selling: '+gmMoney(inv.selling_price)+' · Net Profit: '+gmMoney(inv.net_profit)+' · Stock: '+Number(inv.stock_quantity||0)+' · '+(inv.is_active?'ACTIVE':'INACTIVE');
   box.append(title,details);host.append(box);
  }
 }
@@ -534,13 +566,13 @@ function renderMemberPurchaseHistory(){
 function renderProductSalesSummary(){
  const host=el('productSalesSummary');if(!host)return;host.replaceChildren();
  const sums=new Map();
- function add(items,source){for(const i of items){const key=(i.product_id||i.sku||i.product_name||'unknown')+'|'+source;const old=sums.get(key)||{name:i.product_name||'Product',sku:i.sku||'',source,qty:0,sales:0};old.qty+=Number(i.quantity||0);old.sales+=Number(i.line_total||0);sums.set(key,old)}}
+ function add(items,source){for(const i of items){const key=(i.product_id||i.sku||i.product_name||'unknown')+'|'+source;const old=sums.get(key)||{name:i.product_name||'Product',sku:i.sku||'',source,qty:0,sales:0,adminNet:0};old.qty+=Number(i.quantity||0);old.sales+=Number(i.line_total||0);if(source==='STORE')old.adminNet+=Number(i.net_profit||0)*Number(i.quantity||0);sums.set(key,old)}}
  add(cachedStoreOrderItems,'STORE');add(cachedOnlineOrderItems,'ONLINE');
  if(!sums.size){host.textContent='No product sales recorded yet.';return}
  for(const x of [...sums.values()].sort((a,b)=>b.sales-a.sales)){
   const row=document.createElement('div');row.className='row';
   const left=document.createElement('span');left.textContent=x.name+' · '+x.source+' · Qty '+x.qty;
-  const right=document.createElement('b');right.textContent=gmMoney(x.sales);
+  const right=document.createElement('b');right.textContent=gmMoney(x.sales)+(x.source==='STORE'?' · Admin net '+gmMoney(x.adminNet):'');
   row.append(left,right);host.append(row);
  }
  const online=cachedOnlineOrders.filter(o=>!['cancelled','canceled','rejected'].includes(String(o.order_status||'').toLowerCase()));
@@ -552,7 +584,7 @@ function renderProductSalesSummary(){
 }
 if(el('memberPurchaseSearch'))el('memberPurchaseSearch').addEventListener('input',renderMemberPurchaseHistory);
 
-if(el('refreshStoreOrders'))el('refreshStoreOrders').onclick=()=>{loadStoreOrders();loadCompanyWallet()};
+if(el('refreshStoreOrders'))el('refreshStoreOrders').onclick=loadStoreOrders;
 if(el('storeOrderFilter'))el('storeOrderFilter').onchange=renderStoreOrders;
 if(el('storeOrderSearch'))el('storeOrderSearch').oninput=renderStoreOrders;
 
