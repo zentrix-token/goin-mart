@@ -488,11 +488,11 @@ async function initializeMemberShopLocation(){
  return shopLocationInitPromise;
 }
 async function loadShopProducts(){
- const host=document.getElementById('liveProducts'),msg=document.getElementById('shopMessage');
+ const host=document.getElementById('liveProducts'),msg=document.getElementById('shopMessage'),pill=document.querySelector('#shop .sectionhead .pill');
  if(shopCatalogMode==='global'){shopLocationState.storeId=null;shopLocationState.source='global';}
  if(!host||!sb)return;
  if(!shopLocationReady)await initializeMemberShopLocation();
- if(!locationSearchCompleted){host.replaceChildren();const prompt=document.createElement('div');prompt.className='empty';prompt.textContent='Set your location or enter your 6-digit pincode to see nearby shop products.';host.append(prompt);return;}
+ if(shopCatalogMode!=='global'&&!locationSearchCompleted){host.replaceChildren();const prompt=document.createElement('div');prompt.className='empty';prompt.textContent='Set your location or enter your 6-digit pincode to see nearby shop products.';host.append(prompt);return;}
  host.innerHTML='<div class="empty">Loading products…</div>';
  if(shopCatalogMode==='shop'&&availableShopRows.length>1&&!shopLocationState.storeId){
   host.replaceChildren();const choose=document.createElement('div');choose.className='empty';choose.textContent='Multiple GOV MART shops are available. Select your preferred shop above to view its products.';host.append(choose);
