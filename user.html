@@ -500,33 +500,33 @@ async function loadShopProducts(){
   if(msg)msg.textContent='Please select one nearby shop before adding products.';
   shopLocationReady=true;return;
  }
- const {data,error}=await sb.rpc('gov_mart_get_products_for_location',{
-  p_pincode:shopLocationState.pincode||null,
-  p_store_id:shopLocationState.storeId||null,
-  p_latitude:shopLocationState.latitude,
-  p_longitude:shopLocationState.longitude
- });
- if(error){
-  host.replaceChildren();const e=document.createElement('div');e.className='empty';e.textContent='Products could not load: '+error.message+' — check the GOV MART location/product RPC SQL.';host.append(e);return;
- }
- const payload=typeof data==='string'?JSON.parse(data||'{}'):(data||{});
- shopLocationState.source=payload.source||'coming_soon';
- if(payload.store&&payload.store.id)shopLocationState.storeId=payload.store.id;
- const pill=document.querySelector('#shop .sectionhead .pill');
- if(payload.source==='coming_soon'){
-  shopProducts=[];shopCart.clear();renderShopCart();
-  if(pill)pill.textContent='COMING SOON';
-  host.replaceChildren();const notice=document.createElement('div');notice.className='empty';notice.innerHTML='<strong>We’ll Launch Soon!</strong><br>This pincode is not serviceable yet. Please check again later.';host.append(notice);
-  if(msg)msg.textContent='GOV MART has not enabled shopping for PIN '+(shopLocationState.pincode||'this area')+'.';
-  const place=document.getElementById('placeShopOrder');if(place)place.disabled=true;
-  const summary=document.getElementById('selectedShopSummary');if(summary)summary.textContent='We’ll Launch Soon for PIN '+(shopLocationState.pincode||'—');
-  shopLocationReady=true;return;
+ let payload={source:'global',products:[]};
+ if(shopCatalogMode==='global'){
+  // Global catalog is location-independent: do not call the location RPC or honor coming_soon for this mode.
+  const {data,error}=await sb.from('gov_mart_products').select('id,sku,product_name,category,unit,mrp,selling_price,stock_quantity,image_url,is_active').eq('is_active',true).order('product_name').limit(1000);
+  if(error){host.replaceChildren();const e=document.createElement('div');e.className='empty';e.textContent='Global Products could not load: '+error.message+' — check GOV MART global product read policy SQL.';host.append(e);if(msg)msg.textContent='Global catalog access needs Supabase table permission/RLS setup.';return;}
+  payload={source:'global',products:Array.isArray(data)?data:[]};
+ }else{
+  const {data,error}=await sb.rpc('gov_mart_get_products_for_location',{
+   p_pincode:shopLocationState.pincode||null,p_store_id:shopLocationState.storeId||null,
+   p_latitude:shopLocationState.latitude,p_longitude:shopLocationState.longitude
+  });
+  if(error){host.replaceChildren();const e=document.createElement('div');e.className='empty';e.textContent='Shop products could not load: '+error.message+' — check GOV MART location/product RPC SQL.';host.append(e);return;}
+  payload=typeof data==='string'?JSON.parse(data||'{}'):(data||{});
+  shopLocationState.source=payload.source||'coming_soon';
+  if(payload.store&&payload.store.id)shopLocationState.storeId=payload.store.id;
+  if(payload.source==='coming_soon'){
+   shopProducts=[];if(pill)pill.textContent='COMING SOON';host.replaceChildren();const notice=document.createElement('div');notice.className='empty';notice.innerHTML='<strong>We’ll Launch Soon!</strong><br>This pincode is not serviceable yet. Browse Global Products using the button above.';host.append(notice);
+   if(msg)msg.textContent='No local shop for PIN '+(shopLocationState.pincode||'this area')+'. Global Products remain available.';
+   const place=document.getElementById('placeShopOrder');if(place)place.disabled=true;
+   shopLocationReady=true;return;
+  }
  }
  shopProducts=Array.isArray(payload.products)?payload.products:[];
- if(pill)pill.textContent=payload.source==='shop'?'NEARBY SHOP · '+(payload.store?.store_name||'SELECTED'):'GLOBAL PRODUCTS';
+ if(pill)pill.textContent=shopCatalogMode==='shop'?'NEARBY SHOP · '+(payload.store?.store_name||'SELECTED'):'GLOBAL PRODUCTS';
  renderShopProducts();
- if(msg)msg.textContent=payload.source==='shop'?'Showing products from '+(payload.store?.store_name||'your selected shop')+'.':'Showing all active GOV MART Global Products for PIN '+(shopLocationState.pincode||'—')+'.';
- const summary=document.getElementById('selectedShopSummary');if(summary)summary.textContent=payload.source==='shop'?'Selected: '+(payload.store?.store_name||'GOV MART Shop'):'GOV MART Global Products enabled for PIN '+(shopLocationState.pincode||'—');
+ if(msg)msg.textContent=shopCatalogMode==='shop'?'Showing products from '+(payload.store?.store_name||'your selected shop')+'.':'Showing all active GOV MART Global Products, independent of PIN/shop.';
+ const summary=document.getElementById('selectedShopSummary');if(summary)summary.textContent=shopCatalogMode==='shop'?'Selected: '+(payload.store?.store_name||'GOV MART Shop'):'Browsing Global Products — available for all locations.';
  shopLocationReady=true;
 }
 function renderShopProducts(){const host=document.getElementById('liveProducts');if(!host)return;host.replaceChildren();const q=(document.getElementById('shopSearch')?.value||'').trim().toLowerCase();const list=shopProducts.filter(p=>(p.product_name+' '+(p.category||'')+' '+(p.sku||'')).toLowerCase().includes(q));if(!list.length){const e=document.createElement('div');e.className='empty';e.textContent='No products found.';host.append(e);return}for(const p of list){const card=document.createElement('article');card.className='product';if(p.image_url){const im=document.createElement('img');im.src=p.image_url;im.alt=p.product_name;im.loading='lazy';im.style.cssText='width:100%;height:130px;object-fit:contain;border-radius:9px;background:#f7f9fc';card.append(im)}else{const art=document.createElement('div');art.className='product-art';art.textContent='🛒';card.append(art)}const h=document.createElement('h4');h.textContent=p.product_name;const detail=document.createElement('p');detail.textContent=(p.category||'Grocery')+' · '+(p.unit||'pcs')+' · Stock '+Number(p.stock_quantity||0);const price=document.createElement('div');price.className='price';price.textContent=shopMoney(p.selling_price);const mrp=Number(p.mrp??p.selling_price??0),sale=Number(p.selling_price||0),discount=Math.max(0,mrp-sale),discountPct=mrp>0?(discount/mrp)*100:0;const priceInfo=document.createElement('div');priceInfo.style.cssText='font-size:12px;line-height:1.5;margin:4px 0 10px';if(mrp>sale){const mrpLine=document.createElement('span');mrpLine.textContent='M.R.P. '+shopMoney(mrp);mrpLine.style.cssText='color:#65748a;text-decoration:line-through;margin-right:7px';const saleLine=document.createElement('span');saleLine.textContent='Selling price '+shopMoney(sale);saleLine.style.cssText='font-weight:800;color:#142b4a';const discountLine=document.createElement('div');discountLine.textContent='You save '+shopMoney(discount)+' ('+discountPct.toFixed(0)+'% OFF)';discountLine.style.cssText='display:inline-block;margin-top:5px;background:#e5f7ec;color:#176b38;padding:4px 7px;border-radius:7px;font-weight:800';priceInfo.append(mrpLine,saleLine,document.createElement('br'),discountLine)}else{priceInfo.textContent='M.R.P. '+shopMoney(mrp)+' · No discount';priceInfo.style.color='#65748a'}const b=document.createElement('button');b.className='btn';b.textContent=Number(p.stock_quantity)>0?'Add to Cart':'Out of Stock';b.disabled=Number(p.stock_quantity)<=0;b.onclick=()=>addShopCart(p);card.append(h,detail,price,priceInfo,b);host.append(card)}}
