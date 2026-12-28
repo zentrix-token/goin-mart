@@ -31,13 +31,13 @@ import{createClient}from'https://esm.sh/@supabase/supabase-js@2';
 const cfg=window.GOV_MART_CONFIG||{};const SUPABASE_URL=cfg.supabaseUrl||cfg.url;const key=cfg.supabaseKey||cfg.supabaseAnonKey||cfg.anonKey;
 const sb=(SUPABASE_URL&&key)?createClient(SUPABASE_URL,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 const $=id=>document.getElementById(id),money=n=>'₹'+Number(n||0).toFixed(2);let installPrompt=null;
+const params=new URLSearchParams(location.search),code=params.get('store')||params.get('shop')||'';
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installShopBtn').textContent='Install This Shop';});
 $('saveShopBtn').onclick=()=>{if(!code){$('installShopMsg').textContent='Shop code missing from this link.';return}localStorage.setItem('govmart_saved_shop_'+code,location.href);$('installShopMsg').textContent='Saved on this phone. You can reopen this same link from your browser bookmarks or home screen.';};
 $('installShopBtn').onclick=async()=>{if(installPrompt){installPrompt.prompt();const result=await installPrompt.userChoice;$('installShopMsg').textContent=result.outcome==='accepted'?'Shop shortcut installed.':'Install was cancelled.';installPrompt=null;}else{$('installShopMsg').textContent='On Android Chrome, tap ⋮ menu → Add to Home screen or Install app. This link opens this exact shop.';}};
 const appManifest={name:'GOV MART Shop '+(code||''),short_name:'GOV Shop',start_url:location.href,scope:new URL('.',location.href).href,display:'standalone',background_color:'#f2f5fa',theme_color:'#142b4a'};
 const manifestBlob=new Blob([JSON.stringify(appManifest)],{type:'application/manifest+json'});const manifestLink=document.createElement('link');manifestLink.rel='manifest';manifestLink.href=URL.createObjectURL(manifestBlob);document.head.appendChild(manifestLink);
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('shop-sw.js').catch(()=>{});}
-const params=new URLSearchParams(location.search),code=params.get('store')||params.get('shop')||'';
 let shop=null,products=[],cart={};try{cart=JSON.parse(localStorage.getItem('govmart_shop_cart_'+code)||'{}')||{}}catch(e){cart={}}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function saveCart(){localStorage.setItem('govmart_shop_cart_'+code,JSON.stringify(cart));renderCart()}
