@@ -20,7 +20,52 @@
 #stickyCheckout button{background:#fff;color:#142b4a;padding:10px 13px;white-space:nowrap}
 body{padding-bottom:76px}
 @media(max-width:560px){#checkoutCard{padding:10px}#checkoutCard .modal-panel{max-height:90vh;padding:15px}#cartRows{max-height:115px}#stickyCheckout{left:9px;right:9px;bottom:9px}}
-</style></head><body><header><div style="max-width:900px;margin:auto"><b style="font-size:22px">GOV MART</b><div id="storeTitle" style="font-size:18px;margin-top:6px">Loading shop…</div><div id="storeArea" class="muted" style="color:#dce7f4"></div></div></header><main>
+</style><style>
+/* Eye-catching PWA install call-to-action */
+#installShopBtn{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  background:linear-gradient(135deg,#0d2b50 0%,#1764a5 55%,#2186c7 100%) !important;
+  color:#fff !important;
+  border:2px solid #f4c542 !important;
+  border-radius:14px !important;
+  box-shadow:0 0 0 3px rgba(244,197,66,.18),0 7px 18px rgba(15,55,95,.28) !important;
+  font-weight:800 !important;
+  letter-spacing:.2px;
+  animation:govInstallPulse 2s ease-in-out infinite;
+}
+#installShopBtn::before{
+  content:"⬇";
+  display:inline-grid;
+  place-items:center;
+  width:27px;height:27px;
+  border-radius:50%;
+  background:#f4c542;
+  color:#142b4a;
+  font-size:18px;
+  font-weight:900;
+}
+#installShopBtn::after{
+  content:"INSTALL";
+  position:absolute;
+  top:-11px;right:-8px;
+  background:#e53935;
+  color:#fff;
+  font-size:10px;
+  line-height:1;
+  padding:5px 7px;
+  border-radius:8px;
+  box-shadow:0 2px 5px rgba(0,0,0,.2);
+}
+@keyframes govInstallPulse{
+  0%,100%{transform:scale(1);box-shadow:0 0 0 3px rgba(244,197,66,.18),0 7px 18px rgba(15,55,95,.28)}
+  50%{transform:scale(1.025);box-shadow:0 0 0 7px rgba(244,197,66,.10),0 9px 22px rgba(15,55,95,.34)}
+}
+@media(prefers-reduced-motion:reduce){#installShopBtn{animation:none}}
+</style>
+</head><body><header><div style="max-width:900px;margin:auto"><b style="font-size:22px">GOV MART</b><div id="storeTitle" style="font-size:18px;margin-top:6px">Loading shop…</div><div id="storeArea" class="muted" style="color:#dce7f4"></div></div></header><main>
 <section class="card" id="shopInstallCard"><b>Save This Shop on Your Phone</b><p class="muted">Add this shop to your home screen so you can open its catalogue later without scanning the QR again.</p><div class="actions"><button id="installShopBtn" type="button">Install / Add to Home Screen</button><button class="alt" id="saveShopBtn" type="button">Remember This Shop</button></div><p class="status" id="installShopMsg">This shop link is permanent. Save it on your phone for quick access.</p></section>
 <section class="card"><div class="row"><b>Shop Products</b><span class="muted" id="productCount">Loading…</span></div><input id="search" placeholder="Search products"><div class="grid" id="products"></div><p class="muted" id="loadMsg">Loading products…</p></section>
 <section class="card" id="cartCard"><h3>Your Cart</h3><div id="cartRows" class="muted">Your cart is empty.</div><div class="row"><b>Cart Total</b><span class="total" id="cartTotal">₹0.00</span></div><div class="actions cart-actions"><button id="checkoutBtn">Proceed to Checkout</button><button class="alt" id="clearCart">Clear Cart</button></div><p class="muted cart-hint">You can browse products and add them to cart without signing in.</p></section>
@@ -32,10 +77,22 @@ const cfg=window.GOV_MART_CONFIG||{};const SUPABASE_URL=cfg.supabaseUrl||cfg.url
 const sb=(SUPABASE_URL&&key)?createClient(SUPABASE_URL,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 const $=id=>document.getElementById(id),money=n=>'₹'+Number(n||0).toFixed(2);let installPrompt=null;
 const params=new URLSearchParams(location.search),code=params.get('store')||params.get('shop')||'';
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installShopBtn').textContent='Install This Shop';});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installShopBtn').textContent='Install GOV MART Shop';$('installShopMsg').textContent='Your phone supports one-tap installation. Press Install GOV MART Shop.';});
+window.addEventListener('appinstalled',()=>{$('installShopMsg').textContent='GOV MART Shop shortcut installed successfully.';$('installShopBtn').textContent='Shop Installed';});
 $('saveShopBtn').onclick=()=>{if(!code){$('installShopMsg').textContent='Shop code missing from this link.';return}localStorage.setItem('govmart_saved_shop_'+code,location.href);$('installShopMsg').textContent='Saved on this phone. You can reopen this same link from your browser bookmarks or home screen.';};
-$('installShopBtn').onclick=async()=>{if(installPrompt){installPrompt.prompt();const result=await installPrompt.userChoice;$('installShopMsg').textContent=result.outcome==='accepted'?'Shop shortcut installed.':'Install was cancelled.';installPrompt=null;}else{$('installShopMsg').textContent='On Android Chrome, tap ⋮ menu → Add to Home screen or Install app. This link opens this exact shop.';}};
-const appManifest={name:'GOV MART Shop '+(code||''),short_name:'GOV Shop',start_url:location.href,scope:new URL('.',location.href).href,display:'standalone',background_color:'#f2f5fa',theme_color:'#142b4a'};
+$('installShopBtn').onclick=async()=>{
+ if(installPrompt){
+   try{installPrompt.prompt();const result=await installPrompt.userChoice;$('installShopMsg').textContent=result.outcome==='accepted'?'GOV MART Shop installation accepted.':'Installation cancelled. You can tap Install again later.';}
+   catch(err){$('installShopMsg').textContent='Install popup could not open in this browser. Please use the browser menu → Add to Home screen.';}
+   installPrompt=null;
+ }else{
+   $('installShopMsg').textContent='Your browser has not offered the install popup yet. On Android Chrome, use ⋮ → Install app / Add to Home screen. Once the browser offers installation, this button will open the install popup directly.';
+ }
+};
+const shopAppName='GOV MART '+(code||'Shop');
+const shopIconSvg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="90" fill="#142b4a"/><text x="256" y="300" text-anchor="middle" font-family="Arial,sans-serif" font-size="230" font-weight="bold" fill="#ffffff">G</text><rect x="330" y="330" width="130" height="100" rx="18" fill="#2b8a58"/><path d="M355 350h80l-12 55h-56z" fill="#fff"/><circle cx="370" cy="420" r="10" fill="#fff"/><circle cx="415" cy="420" r="10" fill="#fff"/></svg>';
+const shopIconData='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(shopIconSvg);
+const appManifest={name:shopAppName,short_name:'GOV Shop',start_url:location.href,scope:new URL('.',location.href).href,display:'standalone',background_color:'#f2f5fa',theme_color:'#142b4a',icons:[{src:shopIconData,sizes:'any',type:'image/svg+xml',purpose:'any maskable'}]};
 const manifestBlob=new Blob([JSON.stringify(appManifest)],{type:'application/manifest+json'});const manifestLink=document.createElement('link');manifestLink.rel='manifest';manifestLink.href=URL.createObjectURL(manifestBlob);document.head.appendChild(manifestLink);
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('shop-sw.js').catch(()=>{});}
 let shop=null,products=[],cart={};try{cart=JSON.parse(localStorage.getItem('govmart_shop_cart_'+code)||'{}')||{}}catch(e){cart={}}
