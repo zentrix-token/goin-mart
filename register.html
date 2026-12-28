@@ -67,6 +67,8 @@ const cfg = window.GOV_MART_CONFIG;
 const params = new URLSearchParams(location.search);
 const ref = (params.get("ref") || "").trim();
 const side = (params.get("side") || "").toLowerCase();
+const shopCode = (params.get("shop") || "").trim().toUpperCase();
+const shopMode = !!shopCode;
 const info = document.getElementById("linkInfo");
 const form = document.getElementById("registerForm");
 const btn = document.getElementById("submitBtn");
@@ -87,6 +89,28 @@ if (cfg && cfg.supabaseUrl && cfg.supabaseKey) {
 }
 
 async function loadReferralPreview() {
+  if (shopMode) {
+    if (!supabase) return;
+    referralInput.value = "SHOP REFERRAL";
+    placementInput.value = "AUTO LEFT / RIGHT";
+    btn.disabled = true;
+    info.textContent = "Checking shop registration link...";
+    try {
+      const { data, error } = await supabase.rpc("gov_mart_get_shop_signup_preview", { p_store_code: shopCode });
+      if (error) throw error;
+      const preview = Array.isArray(data) ? data[0] : data;
+      if (!preview || !preview.referral_code) throw new Error("Invalid shop link");
+      referralInput.value = preview.referral_code;
+      info.className = "status";
+      info.textContent = "Joining through shop: " + (preview.store_name || shopCode) + ". Binary placement will be assigned automatically Left / Right for shop QR/link registrations.";
+      btn.disabled = false;
+    } catch (error) {
+      info.className = "status error";
+      info.textContent = "Shop link could not be verified. Please open registration from the shop QR/link again.";
+      btn.disabled = true;
+    }
+    return;
+  }
   if (!ref || !["left", "right"].includes(side)) {
     info.className = "status error";
     info.textContent = "Open a valid member referral link containing a referral code and LEFT or RIGHT placement.";
@@ -146,7 +170,7 @@ form.addEventListener("submit", async (e) => {
     message.textContent = "Registration setup is incomplete. No account was created.";
     return;
   }
-  if (!ref || !["left", "right"].includes(side)) {
+  if (!shopMode && (!ref || !["left", "right"].includes(side))) {
     message.textContent = "A valid member referral link is required. No account was created.";
     return;
   }
@@ -197,7 +221,9 @@ form.addEventListener("submit", async (e) => {
           mobile,
           username,
           referral_code: ref,
-          side
+          side: shopMode ? "left" : side,
+          shop_code: shopMode ? shopCode : null,
+          registration_source: shopMode ? "shop_qr_link" : "member_referral"
         },
         emailRedirectTo: `${location.origin}${location.pathname.replace(/register\.html$/, "login.html")}`
       }
