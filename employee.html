@@ -8,24 +8,15 @@ const cfg=window.GOV_MART_CONFIG;if(!cfg?.supabaseUrl||!cfg?.supabaseKey){docume
 const sb=createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true}});const $=id=>document.getElementById(id);let emp=null,fee=100;
 async function verifyEmployee(){
  $('app').hidden=true;
- const {data:{user:currentUser},error:authError}=await sb.auth.getUser();
- if(authError||!currentUser?.id){
-   $('status').textContent='Supabase session user could not be verified. Please sign in again.';
-   return false;
- }
- // This is the current signed-in user's own Auth UID; never query or expose other users' IDs.
- console.info('[Employee Portal] Current Supabase Auth UID:',currentUser.id);
  const {data,error}=await sb.rpc('gov_mart_employee_get_portal_profile');
- if(error){
-   console.error('[Employee Portal] Profile RPC failed:',error.code,error.message,error.details,error.hint);
-   $('status').textContent='Employee verification failed: '+error.message+' (Check browser console Auth UID against the employee auth_user_id in Admin SQL.)';
-   return false;
- }
- if(!data||!data.is_active){$('status').textContent='This GOV MART account is not assigned as an active employee. Contact Admin.';return false}
- emp=data;$('status').textContent='Welcome Employee · '+(data.employee_code||data.member_id);
- $('app').hidden=false;$('fee').textContent=`Shop Access Fee: ₹${data.access_fee} · Your commission: ${data.commission_percent}%`;
- $('grant').disabled=!data.can_grant_shop_access;
- if(!data.can_grant_shop_access){$('grantMsg').textContent='Shop Access Grant permission is OFF. You can view your portal, wallet and history, but cannot grant access until Admin enables it.';}
+ if(error){$('status').textContent='Employee verification failed: '+error.message;console.error('Employee profile RPC error:',error);return false}
+ // RETURNS TABLE RPC responses are arrays; accept a single row or object.
+ const profile=Array.isArray(data)?data[0]:data;
+ if(!profile||profile.is_active!==true){$('status').textContent='This GOV MART account is not assigned as an active employee. Contact Admin.';console.warn('Employee profile RPC returned no active row:',data);return false}
+ emp=profile;$('status').textContent='Welcome Employee · '+(profile.employee_code||profile.member_id);
+ $('app').hidden=false;$('fee').textContent=`Shop Access Fee: ₹${profile.access_fee} · Your commission: ${profile.commission_percent}%`;
+ $('grant').disabled=!profile.can_grant_shop_access;
+ if(!profile.can_grant_shop_access){$('grantMsg').textContent='Shop Access Grant permission is OFF. You can view your portal, wallet and history, but cannot grant access until Admin enables it.';}
  await refresh();return true;
 }
 async function init(){
