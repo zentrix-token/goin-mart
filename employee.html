@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GOV MART Employee Portal</title><style>body{font-family:Arial;background:#f3f6f4;color:#173b2b;margin:0;padding:14px}.wrap{max-width:850px;margin:auto}.card{background:white;border:1px solid #dce8df;border-radius:14px;padding:16px;margin:12px 0}input,select,button{font-size:16px;padding:12px;border-radius:8px;border:1px solid #cbd9cf;width:100%;box-sizing:border-box;margin:6px 0}button{background:#147a40;color:white;border:0;font-weight:bold}.muted{color:#617267}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:#e8f3eb;border-radius:10px;padding:12px}h1{font-size:26px}@media(max-width:550px){.row{grid-template-columns:1fr}}</style></head><body><main class="wrap"><h1>GOV MART Employee Portal</h1><p id="status" class="muted">Checking login…</p><section id="login" class="card" hidden>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GOV MART Employee Portal</title><style>body{font-family:Arial;background:#f3f6f4;color:#173b2b;margin:0;padding:14px}.wrap{max-width:850px;margin:auto}.card{background:white;border:1px solid #dce8df;border-radius:14px;padding:16px;margin:12px 0}input,select,button{font-size:16px;padding:12px;border-radius:8px;border:1px solid #cbd9cf;width:100%;box-sizing:border-box;margin:6px 0}button{background:#147a40;color:white;border:0;font-weight:bold}.muted{color:#617267}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:#e8f3eb;border-radius:10px;padding:12px}h1{font-size:26px}@media(max-width:550px){.row{grid-template-columns:1fr}}</style></head><body><main class="wrap"><h1>GOV MART Employee Portal</h1><p id="status" class="muted">Checking login…</p><section class="card"><h3>Login Diagnostic</h3><pre id="debugInfo" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px">Waiting for login diagnostics…</pre></section><section id="login" class="card" hidden>
 <h2>Employee Login</h2><p>Sign in with your existing GOV MART username and password. Only Admin-assigned active employees can access this portal.</p>
 <form id="employeeLoginForm"><label for="employeeUsername">Username</label><input id="employeeUsername" autocomplete="username" placeholder="Enter GOV MART username" required>
 <label for="employeePassword">Password</label><input id="employeePassword" type="password" autocomplete="current-password" required>
@@ -8,11 +8,20 @@ const cfg=window.GOV_MART_CONFIG;if(!cfg?.supabaseUrl||!cfg?.supabaseKey){docume
 const sb=createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true}});const $=id=>document.getElementById(id);let emp=null,fee=100;
 async function verifyEmployee(){
  $('app').hidden=true;
+ const debug=$('debugInfo');
+ const {data:authData,error:authError}=await sb.auth.getUser();
+ const currentUser=authData?.user||null;
+ debug.textContent='Current Auth UID: '+(currentUser?.id||'NONE')+
+   '\\nAuth getUser error: '+(authError?.message||'none')+
+   '\\nCalling employee profile RPC…';
+ console.info('[Employee Portal Diagnostic] Current user UID:',currentUser?.id,'Auth error:',authError);
  const {data,error}=await sb.rpc('gov_mart_employee_get_portal_profile');
- if(error){$('status').textContent='Employee verification failed: '+error.message;console.error('Employee profile RPC error:',error);return false}
- // RETURNS TABLE RPC responses are arrays; accept a single row or object.
+ debug.textContent+='\\n\\nRPC error: '+(error?JSON.stringify({message:error.message,code:error.code,details:error.details,hint:error.hint},null,2):'none')+
+   '\\n\\nRaw RPC data: '+JSON.stringify(data,null,2);
+ console.info('[Employee Portal Diagnostic] Raw employee profile RPC:',{data,error});
+ if(error){$('status').textContent='Employee verification failed: '+error.message;return false}
  const profile=Array.isArray(data)?data[0]:data;
- if(!profile||profile.is_active!==true){$('status').textContent='This GOV MART account is not assigned as an active employee. Contact Admin.';console.warn('Employee profile RPC returned no active row:',data);return false}
+ if(!profile||profile.is_active!==true){$('status').textContent='This GOV MART account is not assigned as an active employee. Contact Admin.';return false}
  emp=profile;$('status').textContent='Welcome Employee · '+(profile.employee_code||profile.member_id);
  $('app').hidden=false;$('fee').textContent=`Shop Access Fee: ₹${profile.access_fee} · Your commission: ${profile.commission_percent}%`;
  $('grant').disabled=!profile.can_grant_shop_access;
