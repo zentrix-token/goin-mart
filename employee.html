@@ -6,6 +6,29 @@
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const cfg=window.GOV_MART_CONFIG;if(!cfg?.supabaseUrl||!cfg?.supabaseKey){document.querySelector('#status').textContent='config.js missing. Add GOV_MART_CONFIG before this page script.';throw Error('config missing')}
 const sb=createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true}});const $=id=>document.getElementById(id);let emp=null,fee=100;
+
+async function logout(){
+ const btn=$('logoutBtn');btn.disabled=true;btn.textContent='Logging out…';
+ try{
+  const {error}=await sb.auth.signOut({scope:'local'});
+  if(error)throw error;
+  emp=null;
+  $('app').hidden=true;
+  $('login').hidden=false;
+  $('employeePassword').value='';
+  $('loginMsg').textContent='Logged out successfully.';
+  $('status').textContent='Please sign in with your GOV MART username and password.';
+  $('grantMsg').textContent='';
+  $('withdrawMsg').textContent='';
+  $('list').textContent='Please login to view grants.';
+  $('balance').textContent='₹0';
+  $('grants').textContent='0';
+  $('logoutBtn').hidden=true;
+ }catch(e){
+  btn.disabled=false;btn.textContent='Logout';
+  $('status').textContent='Logout failed: '+(e.message||'Please try again.');
+ }
+}
 async function verifyEmployee(){
  $('app').hidden=true;
  const {data:authData,error:authError}=await sb.auth.getUser();
@@ -14,7 +37,7 @@ async function verifyEmployee(){
  if(error){$('status').textContent='Employee verification failed: '+error.message;return false}
  const profile=Array.isArray(data)?data[0]:data;
  if(!profile||profile.is_active!==true){$('status').textContent='This GOV MART account is not assigned as an active employee. Contact Admin.';return false}
- emp=profile;$('status').textContent='Welcome Employee · '+(profile.employee_code||profile.member_id);
+ emp=profile;$('logoutBtn').hidden=false;$('status').textContent='Welcome Employee · '+(profile.employee_code||profile.member_id);
  $('app').hidden=false;$('fee').textContent=`Shop Access Fee: ₹${profile.access_fee} · Your commission: ${profile.commission_percent}%`;
  $('grant').disabled=!profile.can_grant_shop_access;
  if(!profile.can_grant_shop_access){$('grantMsg').textContent='Shop Access Grant permission is OFF. You can view your portal, wallet and history, but cannot grant access until Admin enables it.';}
@@ -26,7 +49,7 @@ async function init(){
    // Do not leave an ordinary member authenticated in this employee-only portal.
    await sb.auth.signOut();
  }
- $('status').textContent='Please sign in with your GOV MART username and password. Employee status will be verified after login.';
+ $('logoutBtn').hidden=true;$('status').textContent='Please sign in with your GOV MART username and password. Employee status will be verified after login.';
  $('login').hidden=false;
 }
 async function employeeLogin(event){
@@ -47,7 +70,7 @@ async function employeeLogin(event){
 async function find(){const q=$('search').value.trim();$('member').innerHTML='<option value="">Choose registered member</option>';if(q.length<2){$('grantMsg').textContent='Enter at least 2 characters.';return}const {data,error}=await sb.rpc('gov_mart_employee_search_members',{p_search:q});if(error){$('grantMsg').textContent=error.message;return}for(const m of data||[]){const o=document.createElement('option');o.value=m.id;o.textContent=`${m.full_name||'Member'} · ${m.username||''} · ${m.mobile||''}`;$('member').append(o)}$('grantMsg').textContent=`Found ${data?.length||0} members.`}
 async function shops(){const id=$('member').value;$('store').innerHTML='<option value="">Optional: select member shop</option>';if(!id)return;const {data}=await sb.from('gov_mart_stores').select('id,store_name,store_code').eq('owner_member_id',id);for(const s of data||[]){const o=document.createElement('option');o.value=s.id;o.textContent=s.store_name+' · '+s.store_code;$('store').append(o)}}
 async function grant(){const id=$('member').value;if(!id){$('grantMsg').textContent='Select member first.';return}if(!confirm(`Confirm fee ₹${fee} collected and grant Shop Access?`))return;$('grant').disabled=true;const {data,error}=await sb.rpc('gov_mart_employee_grant_shop_access',{p_shop_owner_member_id:id,p_store_id:$('store').value||null});$('grant').disabled=false;$('grantMsg').textContent=error?'Grant failed: '+error.message:'Shop Access granted successfully. Commission wallet credited.';if(!error)await refresh()}
-async function refresh(){const {data,error}=await sb.from('gov_mart_employee_shop_access').select('shop_owner_member_id,fee_amount,employee_commission,company_amount,status,created_at').order('created_at',{ascending:false});if(error){$('list').textContent=error.message;return}const rows=data||[];$('grants').textContent=rows.length;$('list').innerHTML=rows.map(x=>`<div class="card"><b>Member:</b> ${x.shop_owner_member_id}<br><b>Fee:</b> ₹${x.fee_amount}<br><b>Your Commission:</b> ₹${x.employee_commission}<br><b>Status:</b> ${x.status}<br><small>${new Date(x.created_at).toLocaleString()}</small></div>`).join('')||'No grants yet';const {data:u}=await sb.from('gov_mart_wallet_transactions').select('transaction_type,amount').eq('member_id',emp.member_id);let b=0;for(const t of u||[])b+=['credit','commission','income'].includes(t.transaction_type)?Number(t.amount):-Number(t.amount);$('balance').textContent='₹'+b.toFixed(2)}
+async function refresh(){const {data,error}=await sb.rpc('gov_mart_employee_list_shop_access_grants');if(error){$('list').textContent=error.message;return}const rows=data||[];$('grants').textContent=rows.length;$('list').innerHTML=rows.map(x=>`<div class="card"><b>Member:</b> ${x.shop_owner_member_id}<br><b>Fee:</b> ₹${x.fee_amount}<br><b>Your Commission:</b> ₹${x.employee_commission}<br><b>Status:</b> ${x.status}<br><small>${new Date(x.created_at).toLocaleString()}</small></div>`).join('')||'No grants yet';const {data:u}=await sb.from('gov_mart_wallet_transactions').select('transaction_type,amount').eq('member_id',emp.member_id);let b=0;for(const t of u||[])b+=['credit','commission','income'].includes(t.transaction_type)?Number(t.amount):-Number(t.amount);$('balance').textContent='₹'+b.toFixed(2)}
 async function withdraw(){const n=Number($('withdrawAmount').value);if(n<200){$('withdrawMsg').textContent='Minimum withdrawal ₹200.';return}const {data,error}=await sb.rpc('gov_mart_employee_request_withdrawal',{p_amount:n});$('withdrawMsg').textContent=error?'Request failed: '+error.message:'Withdrawal request submitted. Request ID: '+data}
-$('find').onclick=find;$('member').onchange=shops;$('grant').onclick=grant;$('refresh').onclick=refresh;$('withdraw').onclick=withdraw;$('employeeLoginForm').addEventListener('submit',employeeLogin);init();
+$('logoutBtn').onclick=logout;$('find').onclick=find;$('member').onchange=shops;$('grant').onclick=grant;$('refresh').onclick=refresh;$('withdraw').onclick=withdraw;$('employeeLoginForm').addEventListener('submit',employeeLogin);init();
 </script></body></html>
