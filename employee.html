@@ -79,7 +79,7 @@ async function grant(){
  const id=$('member').value,code=$('grantShopCode').value.trim(),name=$('grantShopName').value.trim(),area=$('grantShopArea').value.trim(),pin=$('grantShopPincode').value.trim();
  if(!id){$('grantMsg').textContent='Select member first.';return}
  if(!code||!name){$('grantMsg').textContent='Shop Code and Shop Name are required.';return}
- if(pin&&!/^\\d{6}$/.test(pin)){$('grantMsg').textContent='Pincode must be exactly 6 digits.';return}
+ if(pin&&!/^\d{6}$/.test(pin)){$('grantMsg').textContent='Pincode must be exactly 6 digits.';return}
  if(!confirm(`Confirm fee ₹${fee} collected and create/grant Shop Access?`))return;
  $('grant').disabled=true;
  const {data,error}=await sb.rpc('gov_mart_employee_grant_shop_access',{p_shop_owner_member_id:id,p_store_id:$('store').value||null,p_store_code:code,p_store_name:name,p_area:area||null,p_pincode:pin||null});
