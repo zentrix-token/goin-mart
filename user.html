@@ -50,7 +50,21 @@
 /* Highlight successful withdrawal submission clearly */
 .withdraw-success{display:block!important;background:#e8f7ee!important;border:1px solid #168348!important;border-left:5px solid #168348!important;border-radius:10px!important;color:#14532d!important;font-weight:700!important;padding:14px 16px!important;margin:14px 0!important;line-height:1.55!important;box-shadow:0 2px 8px rgba(22,131,72,.12)!important}
 .withdraw-error{display:block!important;background:#fff0f0!important;border:1px solid #dc2626!important;border-left:5px solid #dc2626!important;border-radius:10px!important;color:#991b1b!important;font-weight:700!important;padding:14px 16px!important;margin:14px 0!important;line-height:1.55!important}
-</style></head><body>
+</style><style id="gov-near-shop-card-style">
+#availableShopList{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}
+.gov-near-shop-card{background:#fff;border:1px solid #dce4ef;border-radius:22px;overflow:hidden;box-shadow:0 5px 18px rgba(20,43,74,.08);margin:0!important}
+.gov-near-shop-hero{height:155px;background:linear-gradient(120deg,#142b4a,#13783f);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:800}
+.gov-near-shop-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.gov-near-shop-placeholder{background:linear-gradient(120deg,#142b4a,#13783f)}
+.gov-near-shop-body{padding:16px 18px 18px}
+.gov-near-shop-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.gov-near-shop-title-row b{font-size:20px;line-height:1.25}
+.gov-near-shop-distance{font-size:13px;color:#65748a;white-space:nowrap}
+.gov-near-shop-tag{display:inline-block;margin-top:10px;color:#a87808;font-weight:800;font-size:13px}
+.gov-near-shop-button{width:100%;margin-top:10px!important;padding:13px;border-radius:13px!important;background:#13783f!important;color:#fff!important;font-weight:800}
+@media(max-width:520px){#availableShopList{grid-template-columns:1fr}.gov-near-shop-hero{height:165px}}
+</style>
+</head><body>
 
 <section id="loading" class="card" style="max-width:500px;margin:50px auto"><h2>GOV MART</h2><p class="mut">Checking your secure session...</p></section>
 <section id="signedOut" class="card hidden" style="max-width:500px;margin:50px auto"><h2>Login required</h2><p class="mut" id="signedOutMessage">Please sign in with your GOV MART member account.</p><button class="btn" onclick="location.href='login.html'">Go to Login</button> <button class="btn secondary" onclick="location.href='index.html'">Home</button></section>
@@ -350,15 +364,24 @@ function renderAvailableShops(){
  if(selectedShopCategory&&categoryRows.length!==availableShopRows.length){const note=document.createElement('div');note.className='mut';note.textContent='Showing '+categoryRows.length+' nearby shop(s) in the selected category.';host.append(note)}
  if(categoryRows.length>1){const h=document.createElement('b');h.textContent='Choose a nearby shop';h.style.display='block';h.style.marginBottom='7px';host.append(h)}
  for(const shop of categoryRows){
-  const card=document.createElement('div');card.style.cssText='background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:7px 0';
-  const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap';
-  const name=document.createElement('b');name.textContent=shop.store_name||'GOV MART Shop';
-  const distance=document.createElement('span');distance.className='mut';distance.textContent=shopDistanceLabel(shop.distance_km);
-  row.append(name,distance);card.append(row);
-  const meta=document.createElement('div');meta.className='mut';meta.textContent=(shop.area||'')+(shop.pincode?' · PIN '+shop.pincode:'')+(shop.delivery_radius_km?' · Delivery radius '+shop.delivery_radius_km+' km':'')+(shop.distance_km!=null&&shop.delivery_radius_km!=null?' · '+(Number(shop.distance_km)<=Number(shop.delivery_radius_km)?'Home delivery available':'Outside delivery radius'):'');
-  card.append(meta);
-  const btn=document.createElement('button');btn.type='button';btn.className='btn '+(String(shop.id)===String(shopLocationState.storeId)?'':'secondary');btn.style.marginTop='8px';btn.textContent=String(shop.id)===String(shopLocationState.storeId)?'Selected Shop':'Select This Shop';
-  btn.onclick=()=>selectShopForLocation(shop);card.append(btn);host.append(card);
+  const card=document.createElement('article');card.className='gov-near-shop-card';
+  const imageUrl=shop.logo_url||shop.shop_logo_url||shop.logo||shop.cover_image_url||shop.cover_url||shop.banner_url||shop.shop_image_url||'';
+  const hero=document.createElement('div');hero.className='gov-near-shop-hero';
+  if(imageUrl){const img=document.createElement('img');img.src=imageUrl;img.alt=(shop.store_name||'Shop')+' photo';img.loading='lazy';img.onerror=()=>{img.remove();hero.classList.add('gov-near-shop-placeholder');hero.textContent='🛒 GOV MART STORE'};hero.append(img)}
+  else {hero.classList.add('gov-near-shop-placeholder');hero.textContent='🛒 GOV MART STORE'}
+  card.append(hero);
+  const body=document.createElement('div');body.className='gov-near-shop-body';
+  const titleRow=document.createElement('div');titleRow.className='gov-near-shop-title-row';
+  const name=document.createElement('b');name.textContent=shop.public_shop_name||shop.store_name||shop.shop_name||'GOV MART Shop';
+  const distance=document.createElement('span');distance.className='gov-near-shop-distance';distance.textContent=shopDistanceLabel(shop.distance_km);
+  titleRow.append(name,distance);body.append(titleRow);
+  const meta=document.createElement('div');meta.className='mut';meta.textContent=(shop.area||shop.address||'')+(shop.pincode?' · '+shop.pincode:'');
+  body.append(meta);
+  const category=shopCategoryOf(shop);const catLabel=(GOV_SHOP_CATEGORIES.find(c=>c[0]===category)||[])[2];
+  if(catLabel){const tag=document.createElement('span');tag.className='gov-near-shop-tag';tag.textContent='★ '+catLabel;body.append(tag)}
+  const radius=document.createElement('div');radius.className='mut';radius.style.margin='8px 0';radius.textContent=(shop.delivery_radius_km?'Delivery radius '+shop.delivery_radius_km+' km':'')+(shop.distance_km!=null&&shop.delivery_radius_km!=null?' · '+(Number(shop.distance_km)<=Number(shop.delivery_radius_km)?'Home delivery available':'Outside delivery radius'):'');body.append(radius);
+  const btn=document.createElement('button');btn.type='button';btn.className='btn gov-near-shop-button '+(String(shop.id)===String(shopLocationState.storeId)?'':'secondary');btn.textContent=String(shop.id)===String(shopLocationState.storeId)?'Selected Shop · View Products':'Visit Store · View Products';
+  btn.onclick=()=>selectShopForLocation(shop);body.append(btn);card.append(body);host.append(card);
  }
 }
 async function persistShopLocation(){
