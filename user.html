@@ -393,14 +393,14 @@ function renderAvailableShops(){
   const logoUrl=shop.shop_logo_url||shop.logo_url||shop.logo||shop.shop_image_url||'';
   const coverUrl=shop.shop_cover_url||shop.cover_image_url||shop.cover_url||shop.banner_url||'';
   const hero=document.createElement('div');hero.className='gov-near-shop-hero gov-near-shop-placeholder';
-  if(coverUrl){const cover=document.createElement('img');cover.src=coverUrl;cover.alt=(shop.public_shop_name||shop.store_name||'Shop')+' cover';cover.loading='lazy';cover.onerror=()=>{cover.remove();hero.textContent='🛒 GOV MART STORE'};hero.append(cover)}
+  if(coverUrl){const cover=document.createElement('img');cover.src=coverUrl;cover.alt=(shop.public_shop_name||shop.store_name||'Shop')+' cover';cover.loading='lazy';cover.style.cssText='width:100%;height:100%;object-fit:cover;display:block';cover.onerror=()=>{cover.remove();hero.textContent='🛒 GOV MART STORE'};hero.append(cover)}
   else {hero.textContent='🛒 GOV MART STORE'}
   card.append(hero);
   const body=document.createElement('div');body.className='gov-near-shop-body';
   const titleRow=document.createElement('div');titleRow.className='gov-near-shop-title-row';
   const titleWrap=document.createElement('div');titleWrap.style.cssText='display:flex;align-items:center;gap:10px;min-width:0;flex:1';
   const logo=document.createElement('div');logo.style.cssText='width:58px;height:58px;min-width:58px;border-radius:50%;overflow:hidden;border:2px solid #e2e8f0;background:linear-gradient(120deg,#142b4a,#13783f);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:17px';
-  if(logoUrl){const im=document.createElement('img');im.src=logoUrl;im.alt=(shop.public_shop_name||shop.store_name||'Shop')+' logo';im.loading='lazy';im.style.cssText='width:100%;height:100%;object-fit:contain;background:#fff';im.onerror=()=>{im.remove();logo.textContent='GM'};logo.append(im)}else{logo.textContent='GM'}
+  if(logoUrl){const im=document.createElement('img');im.src=logoUrl;im.alt=(shop.public_shop_name||shop.store_name||'Shop')+' logo';im.loading='lazy';im.style.cssText='width:100%;height:100%;object-fit:contain;background:#fff;display:block';im.onerror=()=>{im.remove();logo.textContent='GM'};logo.append(im)}else{logo.textContent='GM'}
   const name=document.createElement('b');name.textContent=shop.public_shop_name||shop.store_name||shop.shop_name||'GOV MART Shop';
   titleWrap.append(logo,name);
   const distance=document.createElement('span');distance.className='gov-near-shop-distance';distance.textContent=shopDistanceLabel(shop.distance_km);
@@ -433,35 +433,35 @@ async function getShopRowsForLocation(){
  });
  if(error)throw error;
  availableShopRows=Array.isArray(data)?data:(typeof data==='string'?JSON.parse(data||'[]'):[]);
- // Enrich nearby-shop RPC rows with owner-uploaded public profile fields.
- // The nearby-shops RPC may return only operational store/location columns.
+ // Enrich nearby-shop rows with owner-uploaded logo/cover profile.
+ // Fetch both the public-profile RPC and table (when public SELECT is allowed),
+ // because RPC output may omit image fields or use a different ID alias.
  try{
- const ids=availableShopRows.map(x=>x.id||x.store_id).filter(Boolean);
- if(ids.length){
+  const ids=availableShopRows.map(x=>x.id||x.store_id||x.shop_id).filter(Boolean);
   let profiles=[];
-  const rpcResult=await sb.rpc('gov_mart_get_public_shop_profiles',{p_shop_ids:ids});
-  if(!rpcResult.error){
-   profiles=Array.isArray(rpcResult.data)?rpcResult.data:(typeof rpcResult.data==='string'?JSON.parse(rpcResult.data||'[]'):[]);
-  }else{
-   console.warn('Public shop profile RPC failed; trying profile table:',rpcResult.error.message);
-   // Fallback: read public profile rows directly if the table's public SELECT policy permits it.
+  if(ids.length){
+   const rpcResult=await sb.rpc('gov_mart_get_public_shop_profiles',{p_shop_ids:ids});
+   if(!rpcResult.error){
+    const rpcRows=Array.isArray(rpcResult.data)?rpcResult.data:(typeof rpcResult.data==='string'?JSON.parse(rpcResult.data||'[]'):[]);
+    profiles=profiles.concat(rpcRows);
+   }else console.warn('Public shop profile RPC lookup:',rpcResult.error.message);
    const tableResult=await sb.from('gov_mart_shop_business_profiles').select('*').in('shop_id',ids);
-   if(!tableResult.error)profiles=tableResult.data||[];
-   else console.warn('Public shop profile table lookup failed:',tableResult.error.message);
+   if(!tableResult.error)profiles=profiles.concat(tableResult.data||[]);
+   else console.warn('Public shop profile table lookup:',tableResult.error.message);
   }
-  const byId=new Map(profiles.map(x=>[String(x.shop_id||x.store_id||x.id),x]));
+  const keyOf=o=>[o.shop_id,o.store_id,o.id,o.owner_user_id,o.auth_user_id,o.member_id,o.owner_member_id].filter(Boolean).map(String);
+  const profileFor=x=>{
+   const xKeys=keyOf(x);
+   return profiles.find(p=>keyOf(p).some(k=>xKeys.includes(k)))||{};
+  };
   availableShopRows=availableShopRows.map(x=>{
-   const profile=byId.get(String(x.id||x.store_id))||{};
+   const profile=profileFor(x);
    const categoryValue=profile.business_category||profile.shop_category||profile.public_shop_category||profile.store_category||profile.shop_type||profile.business_type||profile.category_name||profile.category||x.business_category||x.shop_category||x.store_category||x.category||'';
-   return {...x,...profile,
-    shop_category:categoryValue,
-    business_category:categoryValue,
-    shop_logo_url:profile.shop_logo_url||profile.logo_url||profile.logo||x.shop_logo_url||x.logo_url||'',
-    shop_cover_url:profile.shop_cover_url||profile.cover_image_url||profile.cover_url||profile.banner_url||x.shop_cover_url||x.cover_image_url||''
-   };
+   const logo=profile.shop_logo_url||profile.logo_url||profile.logo||profile.shop_logo||profile.logo_path||x.shop_logo_url||x.logo_url||x.logo||'';
+   const cover=profile.shop_cover_url||profile.cover_image_url||profile.cover_url||profile.banner_url||profile.shop_banner_url||profile.cover_path||x.shop_cover_url||x.cover_image_url||x.cover_url||x.banner_url||'';
+   return {...x,...profile,shop_category:categoryValue,business_category:categoryValue,shop_logo_url:logo,shop_cover_url:cover};
   });
- }
-}catch(profileFetchError){console.warn('Public shop profile lookup failed:',profileFetchError)}
+ }catch(profileFetchError){console.warn('Public shop profile lookup failed:',profileFetchError)}
 
  renderShopCategoryTiles();
  availableShopRows.sort((a,b)=>{
