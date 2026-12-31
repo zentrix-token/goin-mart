@@ -62,13 +62,18 @@
 #shopCategoryTiles button{
   white-space:normal !important;
   text-align:center !important;
-  line-height:1.25 !important;
-  min-height:76px !important;
-  height:auto !important;
+  line-height:1.2 !important;
+  min-height:56px !important;
+  height:56px !important;
+  max-height:56px !important;
+  padding:6px 8px !important;
   display:flex !important;
   align-items:center !important;
   justify-content:center !important;
+  overflow:hidden !important;
   overflow-wrap:anywhere;
+  box-sizing:border-box;
+  font-size:14px !important;
 }
 </style><style id="gov-near-shop-card-style">
 #availableShopList{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px;align-items:stretch}
@@ -397,7 +402,7 @@ function shopCategoryOf(s){
  for(const [key,value] of Object.entries(s||{})){if(/categor|shop.?type|business.?type|profile.?type/i.test(key)){const k=categoryKey(value);if(GOV_SHOP_CATEGORIES.some(c=>c[0]===k))return k}}
  return '';
 }
-function renderShopCategoryTiles(){const host=document.getElementById('shopCategoryTiles');if(!host)return;host.replaceChildren();for(const [key,emoji,label] of GOV_SHOP_CATEGORIES){const b=document.createElement('button');b.type='button';b.className='btn '+(selectedShopCategory===key?'':'secondary');b.style.cssText='text-align:center;padding:12px 10px;min-height:76px;height:auto;white-space:normal;line-height:1.25;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere';b.textContent=emoji+'  '+label;b.onclick=()=>{selectedShopCategory=key;renderShopCategoryTiles();renderAvailableShops();const msg=document.getElementById('shopCategoryResult');if(msg)msg.textContent='Selected category: '+label+'. Showing nearby matching shops below.';};host.append(b)}}
+function renderShopCategoryTiles(){const host=document.getElementById('shopCategoryTiles');if(!host)return;host.replaceChildren();for(const [key,emoji,label] of GOV_SHOP_CATEGORIES){const b=document.createElement('button');b.type='button';b.className='btn '+(selectedShopCategory===key?'':'secondary');b.style.cssText='text-align:center;padding:6px 8px;min-height:56px;height:56px;white-space:normal;line-height:1.2;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere';const labelSpan=document.createElement('span');labelSpan.textContent=emoji+'  '+label;labelSpan.style.cssText='display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;max-width:100%';b.append(labelSpan);b.onclick=()=>{selectedShopCategory=key;renderShopCategoryTiles();renderAvailableShops();const msg=document.getElementById('shopCategoryResult');if(msg)msg.textContent='Selected category: '+label+'. Showing nearby matching shops below.';};host.append(b)}}
 // Render category choices immediately; avoids a late DOMContentLoaded handler missing initialization.
 renderShopCategoryTiles();
 function renderAvailableShops(){
