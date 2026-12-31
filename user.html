@@ -701,7 +701,23 @@ currentMemberProfile=p;document.getElementById('shopContactMobile').value=p.mobi
 async function copyLink(id){const el=document.getElementById(id);try{await navigator.clipboard.writeText(el.value);notice.textContent='Referral link copied.';toast('Referral link copied.')}catch{el.focus();el.select();notice.textContent='Select and copy the link manually.'}}
 document.getElementById('copyLeft').onclick=()=>copyLink('leftLink');document.getElementById('copyRight').onclick=()=>copyLink('rightLink');document.getElementById('refreshReferrals').onclick=async()=>{try{await loadDirectReferrals()}catch(e){document.getElementById('referralListStatus').textContent='Could not load referrals: '+(e?.message||'Unknown error')}};document.getElementById('payPlanBtn').onclick=()=>{const p=availablePlans.find(x=>String(x.id)===String(selectedPlanId));const msg=document.getElementById('planMessage');if(!p){msg.textContent='Please select a higher plan first.';return}msg.textContent='Selected '+p.plan_name+' ('+money(p.amount)+'). Pay this amount using the displayed bank/UPI/QR details, enter the UTR, optionally attach screenshot, then press Submit Deposit Request. Membership changes only after admin approval.';document.getElementById('depositUtr').focus();document.getElementById('depositUtr').scrollIntoView({behavior:'smooth',block:'center'});};
 async function logout(){if(!sb)return;const {error}=await sb.auth.signOut();if(error){notice.textContent='Sign out failed: '+error.message}else location.href='login.html'}document.getElementById('logoutBtn').onclick=logout;document.getElementById('logoutBottom').onclick=logout;document.getElementById('refreshBtn').onclick=async()=>{const page=location.hash.slice(1)||document.querySelector('.page.active')?.id||'dashboard';try{await loadProfile();showPage(page,false);toast('Details refreshed.')}catch(e){notice.textContent='Could not load details: '+(e?.message||'Unknown error')}};
-if(!cfg?.supabaseUrl||!cfg?.supabaseKey){loading.innerHTML='<h2>Setup incomplete</h2><p class="mut">Supabase configuration not found. Please contact support.</p>'}else{sb=createClient(cfg.supabaseUrl,cfg.supabaseKey);try{await loadProfile()}catch(e){loading.innerHTML='<h2>Could not load dashboard</h2><p class="mut" id="loadError"></p><p><a href="login.html">Back to Login</a></p>';document.getElementById('loadError').textContent=e?.message||'Unknown error'}}
+function showSessionError(message){
+ hide(app);hide(signedOut);show(loading);
+ loading.innerHTML='<h2>GOV MART</h2><p class="mut" id="sessionErrorText"></p><button type="button" id="sessionRetry" class="btn">Retry Secure Session</button><p class="mut"><a href="login.html">Back to Login</a></p>';
+ document.getElementById('sessionErrorText').textContent=message||'Secure session could not be verified. Check your internet and sign in again.';
+ document.getElementById('sessionRetry').onclick=()=>location.reload();
+}
+if(!cfg?.supabaseUrl||!cfg?.supabaseKey){
+ showSessionError('Supabase configuration not found in config.js. Please contact GOV MART support.');
+}else{
+ sb=createClient(cfg.supabaseUrl,cfg.supabaseKey);
+ try{
+  // Prevent an unresolved Supabase session check from leaving the portal on the loading screen forever.
+  await Promise.race([loadProfile(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Secure session check timed out. Please refresh the page or sign in again.')),15000))]);
+ }catch(e){
+  showSessionError('Secure session could not be loaded: '+(e?.message||'Unknown error'));
+ }
+}
 </script><button id="memberCartFloat" type="button" aria-label="Go to cart" style="display:none;position:fixed;right:16px;bottom:18px;z-index:999;background:#142b4a;color:#fff;border:2px solid #f4c542;border-radius:999px;padding:13px 17px;font-weight:900;box-shadow:0 5px 18px #142b4a55;cursor:pointer">🛒 Cart</button><script>document.getElementById('memberCartFloat')?.addEventListener('click',()=>document.getElementById('shopCart')?.scrollIntoView({behavior:'smooth',block:'center'}));</script>
 </body></html>
 <style>
