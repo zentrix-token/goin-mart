@@ -389,7 +389,7 @@ function renderAvailableShops(){
  if(categoryRows.length>1){const h=document.createElement('b');h.textContent='Choose a nearby shop';h.style.display='block';h.style.marginBottom='7px';host.append(h)}
  for(const shop of categoryRows){
   const card=document.createElement('article');card.className='gov-near-shop-card';
-  const imageUrl=shop.shop_cover_url||shop.cover_image_url||shop.cover_url||shop.banner_url||shop.shop_logo_url||shop.logo_url||shop.logo||shop.shop_image_url||'';
+  const imageUrl=shop.shop_logo_url||shop.logo_url||shop.logo||shop.shop_cover_url||shop.cover_image_url||shop.cover_url||shop.banner_url||shop.shop_image_url||'';
   const hero=document.createElement('div');hero.className='gov-near-shop-hero';
   if(imageUrl){const img=document.createElement('img');img.src=imageUrl;img.alt=(shop.store_name||'Shop')+' photo';img.loading='lazy';img.onerror=()=>{img.remove();hero.classList.add('gov-near-shop-placeholder');hero.textContent='🛒 GOV MART STORE'};hero.append(img)}
   else {hero.classList.add('gov-near-shop-placeholder');hero.textContent='🛒 GOV MART STORE'}
@@ -398,12 +398,11 @@ function renderAvailableShops(){
   const titleRow=document.createElement('div');titleRow.className='gov-near-shop-title-row';
   const name=document.createElement('b');name.textContent=shop.public_shop_name||shop.store_name||shop.shop_name||'GOV MART Shop';
   const distance=document.createElement('span');distance.className='gov-near-shop-distance';distance.textContent=shopDistanceLabel(shop.distance_km);
-  if(shop.shop_logo_url){const logo=document.createElement('img');logo.src=shop.shop_logo_url;logo.alt=(shop.public_shop_name||shop.store_name||'Shop')+' logo';logo.loading='lazy';logo.style.cssText='width:58px;height:58px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff;margin:0 0 9px';logo.onerror=()=>logo.remove();body.append(logo)}
   titleRow.append(name,distance);body.append(titleRow);
   const meta=document.createElement('div');meta.className='mut';meta.textContent=(shop.area||shop.address||'')+(shop.pincode?' · '+shop.pincode:'');
   body.append(meta);
   if(shop.shop_description||shop.public_shop_description){const desc=document.createElement('p');desc.className='mut';desc.style.margin='8px 0';desc.textContent=shop.shop_description||shop.public_shop_description;body.append(desc)}
-
+  if(shop.shop_cover_url){hero.replaceChildren();const cover=document.createElement('img');cover.src=shop.shop_cover_url;cover.alt=(shop.public_shop_name||shop.store_name||'Shop')+' cover';cover.loading='lazy';cover.onerror=()=>{hero.classList.add('gov-near-shop-placeholder');hero.textContent='🛒 GOV MART STORE'};hero.append(cover)}
   const category=shopCategoryOf(shop);const catLabel=(GOV_SHOP_CATEGORIES.find(c=>c[0]===category)||[])[2];
   if(catLabel){const tag=document.createElement('span');tag.className='gov-near-shop-tag';tag.textContent='★ '+catLabel;body.append(tag)}
   const radius=document.createElement('div');radius.className='mut';radius.style.margin='8px 0';radius.textContent=(shop.delivery_radius_km?'Delivery radius '+shop.delivery_radius_km+' km':'')+(shop.distance_km!=null&&shop.delivery_radius_km!=null?' · '+(Number(shop.distance_km)<=Number(shop.delivery_radius_km)?'Home delivery available':'Outside delivery radius'):'');body.append(radius);
@@ -445,18 +444,16 @@ async function getShopRowsForLocation(){
    if(!tableResult.error)profiles=tableResult.data||[];
    else console.warn('Public shop profile table lookup failed:',tableResult.error.message);
   }
-  // Profiles can be returned as flat rows, nested profile JSON, or with alternate column names.
-  const profileRows=profiles.flatMap(p=>[p,p.profile,p.shop_profile,p.business_profile].filter(v=>v&&typeof v==='object'));
-  const byId=new Map(profileRows.map(x=>[String(x.shop_id||x.store_id||x.gov_mart_store_id||x.owner_store_id||x.id||''),x]).filter(([k])=>k&&k!=='undefined'));
-  const pickProfile=(shop)=>profileRows.find(p=>String(p.shop_id||p.store_id||p.gov_mart_store_id||p.owner_store_id||p.id||'')===String(shop.id||shop.store_id||''))||byId.get(String(shop.id||shop.store_id||''))||{};
-  const imageValue=(obj,keys)=>{for(const k of keys){const v=obj&&obj[k];if(typeof v==='string'&&v.trim())return v.trim()}return ''};
-  const publicImageUrl=(value)=>{if(!value)return '';if(/^https?:\\/\\//i.test(value)||value.startsWith('data:'))return value;const path=value.replace(/^\\/+/, '').replace(/^gov-mart-shop-images\\//,'');try{return sb.storage.from('gov-mart-shop-images').getPublicUrl(path).data.publicUrl||value}catch(e){return value}};
+  const byId=new Map(profiles.map(x=>[String(x.shop_id||x.store_id||x.id),x]));
   availableShopRows=availableShopRows.map(x=>{
-   const profile=pickProfile(x);
-   const categoryValue=imageValue(profile,['business_category','shop_category','public_shop_category','store_category','shop_type','business_type','category_name','category','shop_category_name','public_category'])||imageValue(x,['business_category','shop_category','store_category','category']);
-   const logo=publicImageUrl(imageValue(profile,['shop_logo_url','logo_url','shop_logo','logo_path','shop_logo_path','logo','public_logo_url'])||imageValue(x,['shop_logo_url','logo_url','logo_path','shop_logo_path']));
-   const cover=publicImageUrl(imageValue(profile,['shop_cover_url','cover_image_url','cover_url','banner_url','shop_cover','cover_path','shop_cover_path','public_cover_url'])||imageValue(x,['shop_cover_url','cover_image_url','cover_path','shop_cover_path']));
-   return {...x,...profile,shop_category:categoryValue,business_category:categoryValue,shop_logo_url:logo,shop_cover_url:cover};
+   const profile=byId.get(String(x.id||x.store_id))||{};
+   const categoryValue=profile.business_category||profile.shop_category||profile.public_shop_category||profile.store_category||profile.shop_type||profile.business_type||profile.category_name||profile.category||x.business_category||x.shop_category||x.store_category||x.category||'';
+   return {...x,...profile,
+    shop_category:categoryValue,
+    business_category:categoryValue,
+    shop_logo_url:profile.shop_logo_url||profile.logo_url||profile.logo||x.shop_logo_url||x.logo_url||'',
+    shop_cover_url:profile.shop_cover_url||profile.cover_image_url||profile.cover_url||profile.banner_url||x.shop_cover_url||x.cover_image_url||''
+   };
   });
  }
 }catch(profileFetchError){console.warn('Public shop profile lookup failed:',profileFetchError)}
@@ -701,23 +698,7 @@ currentMemberProfile=p;document.getElementById('shopContactMobile').value=p.mobi
 async function copyLink(id){const el=document.getElementById(id);try{await navigator.clipboard.writeText(el.value);notice.textContent='Referral link copied.';toast('Referral link copied.')}catch{el.focus();el.select();notice.textContent='Select and copy the link manually.'}}
 document.getElementById('copyLeft').onclick=()=>copyLink('leftLink');document.getElementById('copyRight').onclick=()=>copyLink('rightLink');document.getElementById('refreshReferrals').onclick=async()=>{try{await loadDirectReferrals()}catch(e){document.getElementById('referralListStatus').textContent='Could not load referrals: '+(e?.message||'Unknown error')}};document.getElementById('payPlanBtn').onclick=()=>{const p=availablePlans.find(x=>String(x.id)===String(selectedPlanId));const msg=document.getElementById('planMessage');if(!p){msg.textContent='Please select a higher plan first.';return}msg.textContent='Selected '+p.plan_name+' ('+money(p.amount)+'). Pay this amount using the displayed bank/UPI/QR details, enter the UTR, optionally attach screenshot, then press Submit Deposit Request. Membership changes only after admin approval.';document.getElementById('depositUtr').focus();document.getElementById('depositUtr').scrollIntoView({behavior:'smooth',block:'center'});};
 async function logout(){if(!sb)return;const {error}=await sb.auth.signOut();if(error){notice.textContent='Sign out failed: '+error.message}else location.href='login.html'}document.getElementById('logoutBtn').onclick=logout;document.getElementById('logoutBottom').onclick=logout;document.getElementById('refreshBtn').onclick=async()=>{const page=location.hash.slice(1)||document.querySelector('.page.active')?.id||'dashboard';try{await loadProfile();showPage(page,false);toast('Details refreshed.')}catch(e){notice.textContent='Could not load details: '+(e?.message||'Unknown error')}};
-function showSessionError(message){
- hide(app);hide(signedOut);show(loading);
- loading.innerHTML='<h2>GOV MART</h2><p class="mut" id="sessionErrorText"></p><button type="button" id="sessionRetry" class="btn">Retry Secure Session</button><p class="mut"><a href="login.html">Back to Login</a></p>';
- document.getElementById('sessionErrorText').textContent=message||'Secure session could not be verified. Check your internet and sign in again.';
- document.getElementById('sessionRetry').onclick=()=>location.reload();
-}
-if(!cfg?.supabaseUrl||!cfg?.supabaseKey){
- showSessionError('Supabase configuration not found in config.js. Please contact GOV MART support.');
-}else{
- sb=createClient(cfg.supabaseUrl,cfg.supabaseKey);
- try{
-  // Prevent an unresolved Supabase session check from leaving the portal on the loading screen forever.
-  await Promise.race([loadProfile(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Secure session check timed out. Please refresh the page or sign in again.')),15000))]);
- }catch(e){
-  showSessionError('Secure session could not be loaded: '+(e?.message||'Unknown error'));
- }
-}
+if(!cfg?.supabaseUrl||!cfg?.supabaseKey){loading.innerHTML='<h2>Setup incomplete</h2><p class="mut">Supabase configuration not found. Please contact support.</p>'}else{sb=createClient(cfg.supabaseUrl,cfg.supabaseKey);try{await loadProfile()}catch(e){loading.innerHTML='<h2>Could not load dashboard</h2><p class="mut" id="loadError"></p><p><button type="button" id="loadRetry">Retry</button> &nbsp; <a href="login.html">Back to Login</a></p>';document.getElementById('loadError').textContent=e?.message||'Unknown error';document.getElementById('loadRetry').onclick=()=>location.reload()}}
 </script><button id="memberCartFloat" type="button" aria-label="Go to cart" style="display:none;position:fixed;right:16px;bottom:18px;z-index:999;background:#142b4a;color:#fff;border:2px solid #f4c542;border-radius:999px;padding:13px 17px;font-weight:900;box-shadow:0 5px 18px #142b4a55;cursor:pointer">🛒 Cart</button><script>document.getElementById('memberCartFloat')?.addEventListener('click',()=>document.getElementById('shopCart')?.scrollIntoView({behavior:'smooth',block:'center'}));</script>
 </body></html>
 <style>
