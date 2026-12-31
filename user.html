@@ -83,11 +83,22 @@
 .gov-near-shop-placeholder{background:linear-gradient(120deg,#142b4a,#13783f)}
 .gov-near-shop-body{padding:10px 11px 12px}
 .gov-near-shop-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:5px;margin-bottom:7px}
-.gov-near-shop-title-row b{font-size:clamp(13px,2.8vw,20px);line-height:1.25;overflow-wrap:anywhere}
+.gov-near-shop-title-row b{font-size:clamp(13px,2.8vw,20px);line-height:1.25;overflow-wrap:normal;word-break:normal;min-width:0}
 .gov-near-shop-distance{font-size:11px;color:#65748a;white-space:normal;text-align:right;flex-shrink:0}
 .gov-near-shop-tag{display:inline-block;margin-top:7px;color:#a87808;font-weight:800;font-size:11px}
 .gov-near-shop-button{width:100%;margin-top:8px!important;padding:10px 6px!important;border-radius:10px!important;background:#13783f!important;color:#fff!important;font-weight:800;font-size:12px!important;white-space:normal;line-height:1.25}
-@media(max-width:520px){#availableShopList{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.gov-near-shop-hero{height:auto;aspect-ratio:16/8}.gov-near-shop-body{padding:9px}.gov-near-shop-title-row{display:block}.gov-near-shop-title-row>span{display:block!important;text-align:left!important;margin-top:4px}.gov-near-shop-title-row>div{gap:6px!important}.gov-near-shop-title-row>div>div{width:36px!important;height:36px!important;min-width:36px!important;font-size:12px!important}.gov-near-shop-title-row b{font-size:14px}.gov-near-shop-distance{font-size:10px}.gov-near-shop-body .mut{font-size:11px!important;line-height:1.4}.gov-near-shop-tag{font-size:10px}.gov-near-shop-button{font-size:11px!important;padding:9px 5px!important}}
+@media(max-width:520px){
+#availableShopList{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:start!important}
+.gov-near-shop-card{width:100%!important;min-width:0!important;margin:0!important}
+.gov-near-shop-hero{height:auto!important;aspect-ratio:16/7!important}
+.gov-near-shop-body{padding:8px!important}
+.gov-near-shop-title-row{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;margin-bottom:5px!important}
+.gov-near-shop-title-row>div{display:flex!important;align-items:center!important;gap:7px!important;width:100%!important;min-width:0!important;flex:1 1 auto!important}
+.gov-near-shop-title-row>div>div{width:34px!important;height:34px!important;min-width:34px!important;flex:0 0 34px!important;font-size:11px!important}
+.gov-near-shop-title-row b{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-clamp:2!important;overflow:hidden!important;overflow-wrap:normal!important;word-break:normal!important;min-width:0!important;flex:1 1 auto!important;font-size:13px!important;line-height:1.25!important}
+.gov-near-shop-distance{display:block!important;text-align:left!important;font-size:10px!important;white-space:nowrap!important}
+.gov-near-shop-button{font-size:10px!important;padding:8px 4px!important;line-height:1.2!important;margin-top:6px!important}
+}
 @media(min-width:521px) and (max-width:760px){#availableShopList{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:761px){#availableShopList{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
