@@ -364,26 +364,24 @@ let selectedShopCategory='';
 const GOV_SHOP_CATEGORIES=[['tiffins','🍽️','Tiffins'],['grocery','🛒','Grocery'],['restaurant','🍲','Restaurant'],['saloon','💈','Saloon'],['beauty_parlour','💄','Beauty Parlour'],['clothing','👕','Clothing'],['second_hand_cars','🚗','Second-hand Cars'],['car_services','🔧','Car Services'],['other','🏪','Other Shops']];
 function categoryKey(v){
  let k=String(v||'').toLowerCase().trim().replace(/[ -]+/g,'_').replace(/[^a-z0-9_]/g,'');
- // Accept common category spellings/labels saved by older shop profiles.
- const aliases={
-  tiffin:'tiffins',tiffen:'tiffins',tiffens:'tiffins',tiffin_shop:'tiffins',tiffens_shop:'tiffins',tiffin_store:'tiffins',
-  grocery_store:'grocery',groceries:'grocery',
-  beauty:'beauty_parlour',beauty_parlor:'beauty_parlour',beauty_salon:'beauty_parlour',
-  restaurant_shop:'restaurant',saloon_shop:'saloon',
-  secondhand_cars:'second_hand_cars',used_cars:'second_hand_cars',car_service:'car_services',
-  other_shops:'other'
- };
+ const aliases={tiffin:'tiffins',tiffen:'tiffins',tiffens:'tiffins',tiffin_shop:'tiffins',tiffens_shop:'tiffins',tiffin_store:'tiffins',tiffins_shop:'tiffins',home_tiffins:'tiffins',home_tiffen:'tiffins',grocery_store:'grocery',groceries:'grocery',beauty:'beauty_parlour',beauty_parlor:'beauty_parlour',beauty_salon:'beauty_parlour',restaurant_shop:'restaurant',saloon_shop:'saloon',secondhand_cars:'second_hand_cars',used_cars:'second_hand_cars',car_service:'car_services',other_shops:'other'};
  if(aliases[k])return aliases[k];
- if(k.includes('tiffin')||k.includes('tiffen')||k.includes('tiffens'))return 'tiffins';
- if(k.includes('beauty'))return 'beauty_parlour';
+ if(k.includes('tiffin')||k.includes('tiffen')||k.includes('tiffens')||k.includes('idli')||k.includes('dosa'))return 'tiffins';
+ if(k.includes('beauty')||k.includes('parlour')||k.includes('parlor'))return 'beauty_parlour';
  if(k.includes('second')&&k.includes('car'))return 'second_hand_cars';
  if(k.includes('car')&&k.includes('service'))return 'car_services';
- if(k.includes('grocery'))return 'grocery';
+ if(k.includes('grocery')||k.includes('kirana'))return 'grocery';
+ if(k.includes('restaurant')||k.includes('hotel'))return 'restaurant';
+ if(k.includes('saloon')||k.includes('barber'))return 'saloon';
+ if(k.includes('cloth')||k.includes('fashion'))return 'clothing';
+ if(k.includes('other'))return 'other';
  return k;
 }
 function shopCategoryOf(s){
- const candidates=[s.business_category,s.shop_category,s.public_shop_category,s.store_category,s.category,s.shop_type,s.business_type,s.category_name,s.shop_category_name,s.profile_category,s.category_label,s.public_category];
- for(const v of candidates){const k=categoryKey(v);if(k)return k}
+ const candidates=[s.business_category,s.shop_business_category,s.business_type_category,s.shop_category,s.public_shop_category,s.store_category,s.category,s.shop_type,s.business_type,s.category_name,s.shop_category_name,s.profile_category,s.category_label,s.public_category,s.business_category_name,s.shop_type_name,s.store_type,s.shop_profile_category];
+ for(const v of candidates){const k=categoryKey(v);if(k&&GOV_SHOP_CATEGORIES.some(c=>c[0]===k))return k}
+ // Older profile schemas use differently named category/type fields; inspect category-like values as fallback.
+ for(const [key,value] of Object.entries(s||{})){if(/categor|shop.?type|business.?type|profile.?type/i.test(key)){const k=categoryKey(value);if(GOV_SHOP_CATEGORIES.some(c=>c[0]===k))return k}}
  return '';
 }
 function renderShopCategoryTiles(){const host=document.getElementById('shopCategoryTiles');if(!host)return;host.replaceChildren();for(const [key,emoji,label] of GOV_SHOP_CATEGORIES){const b=document.createElement('button');b.type='button';b.className='btn '+(selectedShopCategory===key?'':'secondary');b.style.cssText='text-align:left;padding:13px 10px;min-height:52px';b.textContent=emoji+'  '+label;b.onclick=()=>{selectedShopCategory=key;renderShopCategoryTiles();renderAvailableShops();const msg=document.getElementById('shopCategoryResult');if(msg)msg.textContent='Selected category: '+label+'. Showing nearby matching shops below.';};host.append(b)}}
@@ -458,10 +456,13 @@ async function getShopRowsForLocation(){
    if(!tableResult.error)profiles=profiles.concat(tableResult.data||[]);
    else console.warn('Public shop profile table lookup:',tableResult.error.message);
   }
-  const keyOf=o=>[o.shop_id,o.store_id,o.id,o.owner_user_id,o.auth_user_id,o.member_id,o.owner_member_id].filter(Boolean).map(String);
+  const idOf=x=>String(x.shop_id||x.store_id||x.id||'');
+  const ownerOf=x=>String(x.shop_owner_user_id||x.owner_user_id||x.auth_user_id||x.member_id||x.owner_member_id||'');
   const profileFor=x=>{
-   const xKeys=keyOf(x);
-   return profiles.find(p=>keyOf(p).some(k=>xKeys.includes(k)))||{};
+   const sid=idOf(x),owner=ownerOf(x);
+   return profiles.find(p=>sid&&String(p.shop_id||p.store_id||'')===sid)
+    ||profiles.find(p=>owner&&String(p.shop_owner_user_id||p.owner_user_id||p.auth_user_id||p.member_id||p.owner_member_id||'')===owner)
+    ||profiles.find(p=>sid&&String(p.id||'')===sid)||{};
   };
   availableShopRows=availableShopRows.map(x=>{
    const profile=profileFor(x);
