@@ -356,6 +356,8 @@ const GOV_SHOP_CATEGORIES=[['tiffins','🍽️','Tiffins'],['grocery','🛒','Gr
 function categoryKey(v){return String(v||'').toLowerCase().trim().replace(/[ -]+/g,'_')}
 function shopCategoryOf(s){return categoryKey(s.shop_category||s.business_category||s.store_category||s.category||'')}
 function renderShopCategoryTiles(){const host=document.getElementById('shopCategoryTiles');if(!host)return;host.replaceChildren();for(const [key,emoji,label] of GOV_SHOP_CATEGORIES){const b=document.createElement('button');b.type='button';b.className='btn '+(selectedShopCategory===key?'':'secondary');b.style.cssText='text-align:left;padding:13px 10px;min-height:52px';b.textContent=emoji+'  '+label;b.onclick=()=>{selectedShopCategory=key;renderShopCategoryTiles();renderAvailableShops();const msg=document.getElementById('shopCategoryResult');if(msg)msg.textContent='Selected category: '+label+'. Showing nearby matching shops below.';};host.append(b)}}
+// Render category choices immediately; avoids a late DOMContentLoaded handler missing initialization.
+renderShopCategoryTiles();
 function renderAvailableShops(){
  const host=document.getElementById('availableShopList');if(!host)return;host.replaceChildren();
  const categoryRows=selectedShopCategory?availableShopRows.filter(s=>shopCategoryOf(s)===selectedShopCategory):availableShopRows;
@@ -401,7 +403,7 @@ async function getShopRowsForLocation(){
   p_longitude:shopLocationState.longitude
  });
  if(error)throw error;
- availableShopRows=Array.isArray(data)?data:(typeof data==='string'?JSON.parse(data||'[]'):[]);
+ availableShopRows=Array.isArray(data)?data:(typeof data==='string'?JSON.parse(data||'[]'):[]);renderShopCategoryTiles();
  availableShopRows.sort((a,b)=>{
   if(a.distance_km==null&&b.distance_km==null)return 0;
   if(a.distance_km==null)return 1;if(b.distance_km==null)return -1;
@@ -642,9 +644,7 @@ async function copyLink(id){const el=document.getElementById(id);try{await navig
 document.getElementById('copyLeft').onclick=()=>copyLink('leftLink');document.getElementById('copyRight').onclick=()=>copyLink('rightLink');document.getElementById('refreshReferrals').onclick=async()=>{try{await loadDirectReferrals()}catch(e){document.getElementById('referralListStatus').textContent='Could not load referrals: '+(e?.message||'Unknown error')}};document.getElementById('payPlanBtn').onclick=()=>{const p=availablePlans.find(x=>String(x.id)===String(selectedPlanId));const msg=document.getElementById('planMessage');if(!p){msg.textContent='Please select a higher plan first.';return}msg.textContent='Selected '+p.plan_name+' ('+money(p.amount)+'). Pay this amount using the displayed bank/UPI/QR details, enter the UTR, optionally attach screenshot, then press Submit Deposit Request. Membership changes only after admin approval.';document.getElementById('depositUtr').focus();document.getElementById('depositUtr').scrollIntoView({behavior:'smooth',block:'center'});};
 async function logout(){if(!sb)return;const {error}=await sb.auth.signOut();if(error){notice.textContent='Sign out failed: '+error.message}else location.href='login.html'}document.getElementById('logoutBtn').onclick=logout;document.getElementById('logoutBottom').onclick=logout;document.getElementById('refreshBtn').onclick=async()=>{const page=location.hash.slice(1)||document.querySelector('.page.active')?.id||'dashboard';try{await loadProfile();showPage(page,false);toast('Details refreshed.')}catch(e){notice.textContent='Could not load details: '+(e?.message||'Unknown error')}};
 if(!cfg?.supabaseUrl||!cfg?.supabaseKey){loading.innerHTML='<h2>Setup incomplete</h2><p class="mut">Supabase configuration not found. Please contact support.</p>'}else{sb=createClient(cfg.supabaseUrl,cfg.supabaseKey);try{await loadProfile()}catch(e){loading.innerHTML='<h2>Could not load dashboard</h2><p class="mut" id="loadError"></p><p><a href="login.html">Back to Login</a></p>';document.getElementById('loadError').textContent=e?.message||'Unknown error'}}
-</script><button id="memberCartFloat" type="button" aria-label="Go to cart" style="display:none;position:fixed;right:16px;bottom:18px;z-index:999;background:#142b4a;color:#fff;border:2px solid #f4c542;border-radius:999px;padding:13px 17px;font-weight:900;box-shadow:0 5px 18px #142b4a55;cursor:pointer">🛒 Cart</button><script>document.getElementById('memberCartFloat')?.addEventListener('click',()=>document.getElementById('shopCart')?.scrollIntoView({behavior:'smooth',block:'center'}));</script><script>
-document.addEventListener('DOMContentLoaded',()=>{try{renderShopCategoryTiles();}catch(e){console.warn('Shop category tiles init failed',e);}});
-</script>
+</script><button id="memberCartFloat" type="button" aria-label="Go to cart" style="display:none;position:fixed;right:16px;bottom:18px;z-index:999;background:#142b4a;color:#fff;border:2px solid #f4c542;border-radius:999px;padding:13px 17px;font-weight:900;box-shadow:0 5px 18px #142b4a55;cursor:pointer">🛒 Cart</button><script>document.getElementById('memberCartFloat')?.addEventListener('click',()=>document.getElementById('shopCart')?.scrollIntoView({behavior:'smooth',block:'center'}));</script>
 </body></html>
 <style>
 /* GOV MART compact product quantity controls */
