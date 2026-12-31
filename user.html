@@ -373,7 +373,7 @@ function categoryKey(v){
  return k;
 }
 function shopCategoryOf(s){
- const candidates=[s.shop_category,s.business_category,s.store_category,s.category,s.public_shop_category,s.shop_type,s.business_type,s.category_name,s.shop_category_name,s.profile_category];
+ const candidates=[s.business_category,s.shop_category,s.public_shop_category,s.store_category,s.category,s.shop_type,s.business_type,s.category_name,s.shop_category_name,s.profile_category,s.category_label,s.public_category];
  for(const v of candidates){const k=categoryKey(v);if(k)return k}
  return '';
 }
@@ -430,14 +430,34 @@ async function getShopRowsForLocation(){
  availableShopRows=Array.isArray(data)?data:(typeof data==='string'?JSON.parse(data||'[]'):[]);
  // Enrich nearby-shop RPC rows with owner-uploaded public profile fields.
  // The nearby-shops RPC may return only operational store/location columns.
- try{const ids=availableShopRows.map(x=>x.id).filter(Boolean);if(ids.length){const{data:profiles,error:profileError}=await sb.rpc('gov_mart_get_public_shop_profiles',{p_shop_ids:ids});if(!profileError){const list=Array.isArray(profiles)?profiles:(typeof profiles==='string'?JSON.parse(profiles||'[]'):[]);const byId=new Map(list.map(x=>[String(x.shop_id||x.id),x]));availableShopRows=availableShopRows.map(x=>{
- const profile=byId.get(String(x.id))||{};
- return {...x,...profile,
-  shop_category:profile.shop_category||profile.public_shop_category||profile.shop_type||profile.business_type||profile.category_name||profile.category||x.shop_category||x.business_category||x.store_category||x.category||'',
-  shop_logo_url:profile.shop_logo_url||profile.logo_url||profile.logo||x.shop_logo_url||x.logo_url||'',
-  shop_cover_url:profile.shop_cover_url||profile.cover_image_url||profile.cover_url||profile.banner_url||x.shop_cover_url||x.cover_image_url||''
- };
-});}else console.warn('Public shop profile lookup:',profileError.message);}}catch(profileFetchError){console.warn('Public shop profile lookup failed:',profileFetchError)}
+ try{
+ const ids=availableShopRows.map(x=>x.id||x.store_id).filter(Boolean);
+ if(ids.length){
+  let profiles=[];
+  const rpcResult=await sb.rpc('gov_mart_get_public_shop_profiles',{p_shop_ids:ids});
+  if(!rpcResult.error){
+   profiles=Array.isArray(rpcResult.data)?rpcResult.data:(typeof rpcResult.data==='string'?JSON.parse(rpcResult.data||'[]'):[]);
+  }else{
+   console.warn('Public shop profile RPC failed; trying profile table:',rpcResult.error.message);
+   // Fallback: read public profile rows directly if the table's public SELECT policy permits it.
+   const tableResult=await sb.from('gov_mart_shop_business_profiles').select('*').in('shop_id',ids);
+   if(!tableResult.error)profiles=tableResult.data||[];
+   else console.warn('Public shop profile table lookup failed:',tableResult.error.message);
+  }
+  const byId=new Map(profiles.map(x=>[String(x.shop_id||x.store_id||x.id),x]));
+  availableShopRows=availableShopRows.map(x=>{
+   const profile=byId.get(String(x.id||x.store_id))||{};
+   const categoryValue=profile.business_category||profile.shop_category||profile.public_shop_category||profile.store_category||profile.shop_type||profile.business_type||profile.category_name||profile.category||x.business_category||x.shop_category||x.store_category||x.category||'';
+   return {...x,...profile,
+    shop_category:categoryValue,
+    business_category:categoryValue,
+    shop_logo_url:profile.shop_logo_url||profile.logo_url||profile.logo||x.shop_logo_url||x.logo_url||'',
+    shop_cover_url:profile.shop_cover_url||profile.cover_image_url||profile.cover_url||profile.banner_url||x.shop_cover_url||x.cover_image_url||''
+   };
+  });
+ }
+}catch(profileFetchError){console.warn('Public shop profile lookup failed:',profileFetchError)}
+
  renderShopCategoryTiles();
  availableShopRows.sort((a,b)=>{
   if(a.distance_km==null&&b.distance_km==null)return 0;
