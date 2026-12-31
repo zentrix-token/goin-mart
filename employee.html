@@ -2,7 +2,12 @@
 <h2>Employee Login</h2><p>Sign in with your existing GOV MART username and password. Only Admin-assigned active employees can access this portal.</p>
 <form id="employeeLoginForm"><label for="employeeUsername">Username</label><input id="employeeUsername" autocomplete="username" placeholder="Enter GOV MART username" required>
 <label for="employeePassword">Password</label><input id="employeePassword" type="password" autocomplete="current-password" required>
-<button id="employeeLoginBtn" type="submit">Employee Login</button></form><p id="loginMsg" class="muted" role="status"></p></section><section id="app" hidden><div class="row"><div class="stat">Employee Commission Wallet <h2 id="balance">₹0</h2></div><div class="stat">Granted Shops <h2 id="grants">0</h2></div></div><div class="card"><h2>Grant Shop Access</h2><p class="muted">Search registered member and optionally select their shop. Collect the configured access fee first; then grant access. Shop access commission is shown only in your Employee Commission Wallet, separate from regular member wallet transactions.</p><input id="search" placeholder="Search member name / username / mobile"><button id="find">Find Member</button><select id="member"><option value="">Choose registered member</option></select><select id="store"><option value="">Optional: select member shop</option></select>
+<button id="employeeLoginBtn" type="submit">Employee Login</button></form><p id="loginMsg" class="muted" role="status"></p></section><section id="app" hidden><div class="row"><div class="stat">Employee Commission Wallet <h2 id="balance">₹0</h2></div><div class="stat">Granted Shops <h2 id="grants">0</h2></div></div><div class="card"><h2>Grant Shop Access</h2><p class="muted">Search registered member and optionally select their shop. Collect the configured access fee first; then grant access. Shop access commission is shown only in your Employee Commission Wallet, separate from regular member wallet transactions.</p><input id="search" placeholder="Search member name / username / mobile"><button id="find">Find Member</button><select id="member"><option value="">Choose registered member</option></select><select id="store"><option value="">Optional: select member shop</option></select><select id="grantCategory" aria-label="Shop category">
+<option value="grocery">Grocery</option><option value="tiffins">Tiffins</option>
+<option value="restaurant">Restaurant</option><option value="saloon">Saloon</option>
+<option value="beauty_parlour">Beauty Parlour</option><option value="clothing">Clothing</option>
+<option value="second_hand_cars">Second-hand Cars</option><option value="car_services">Car Services</option><option value="other">Other</option>
+</select><small class="muted">Only Admin-approved categories can be selected. If an existing shop is selected, category is recorded in the Shop Access profile.</small>
 <div class="row">
 <label>Shop Code (unique)<input id="grantShopCode" required placeholder="GM-1001"></label>
 <label>Shop Name<input id="grantShopName" required placeholder="Shop name"></label>
@@ -45,6 +50,13 @@ async function verifyEmployee(){
  if(!profile||profile.is_active!==true){$('status').textContent='This GOV MART account is not assigned as an active employee. Contact Admin.';return false}
  emp=profile;$('logoutBtn').hidden=false;$('status').textContent='Welcome Employee · '+(profile.employee_code||profile.member_id);
  $('app').hidden=false;$('fee').textContent=`Shop Access Fee: ₹${profile.access_fee} · Your commission: ${profile.commission_percent}%`;
+ const {data:categoryProfile,error:categoryError}=await sb.from('gov_mart_employees').select('allowed_categories').eq('auth_user_id',(await sb.auth.getUser()).data.user.id).maybeSingle();
+ const allowed=Array.isArray(categoryProfile?.allowed_categories)?categoryProfile.allowed_categories:['grocery'];
+ const categorySelect=$('grantCategory');
+ [...categorySelect.options].forEach(opt=>opt.hidden=!allowed.includes(opt.value));
+ if(allowed.includes(categorySelect.value)===false)categorySelect.value=allowed[0]||'grocery';
+ if(categoryError)console.warn('Category permission fetch failed:',categoryError.message);
+
  $('grant').disabled=!profile.can_grant_shop_access;
  if(!profile.can_grant_shop_access){$('grantMsg').textContent='Shop Access Grant permission is OFF. You can view your portal, wallet and history, but cannot grant access until Admin enables it.';}
  await refresh();return true;
@@ -82,7 +94,19 @@ async function grant(){
  if(pin&&!/^\d{6}$/.test(pin)){$('grantMsg').textContent='Pincode must be exactly 6 digits.';return}
  if(!confirm(`Confirm fee ₹${fee} collected and create/grant Shop Access?`))return;
  $('grant').disabled=true;
- const {data,error}=await sb.rpc('gov_mart_employee_grant_shop_access',{p_shop_owner_member_id:id,p_store_id:$('store').value||null,p_store_code:code,p_store_name:name,p_area:area||null,p_pincode:pin||null});
+ let data,error;
+ const category=$('grantCategory').value;
+ const selectedStore=$('store').value||null;
+ if(selectedStore){
+   const result=await sb.rpc('gov_mart_employee_grant_shop_access_category',{p_shop_owner_member_id:id,p_store_id:selectedStore,p_business_category:category});
+   data=result.data;error=result.error;
+ }else{
+   // Legacy secure RPC creates the shop. Category is shown/permission-checked in portal;
+   // category-profile assignment for newly created stores needs a server-side grant RPC update.
+   const result=await sb.rpc('gov_mart_employee_grant_shop_access',{p_shop_owner_member_id:id,p_store_id:null,p_store_code:code,p_store_name:name,p_area:area||null,p_pincode:pin||null});
+   data=result.data;error=result.error;
+   if(!error && category!=='grocery')$('grantMsg').textContent='Shop created via existing RPC. Category chosen is '+category+'; database category attribution for new-shop creation requires the updated server grant function.';
+ }
  $('grant').disabled=false;
  $('grantMsg').textContent=error?'Grant failed: '+error.message:'Shop created and access granted. Commission wallet credited.';
  if(error)alert('Shop access grant failed: '+error.message);else{alert('Shop created and access granted successfully.');await refresh()}
